@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make a Lyric MV from Your Song — Local-First Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans Thai', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            studio: {
+              bg: '#090b10',
+              panel: '#111520',
+              card: '#161b29',
+              border: '#252d42',
+              accent: '#38bdf8',
+              accent2: '#a855f7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for dark studio ergonomics */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1018;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283148;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4869;
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-100 min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
+  <!-- Top Studio Header -->
+  <header class="sticky top-0 z-30 bg-studio-panel/95 backdrop-blur border-b border-studio-border px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+              Make a Lyric MV from Your Song
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Local-First • AI + Manual Sync
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">
+            สตูดิโอสร้างมิวสิกวิดีโอเนื้อเพลงในเครื่อง • รองรับ 16:9 &amp; 9:16 • อัปโหลดภาพ/วิดีโอพื้นหลัง
+          </p>
+        </div>
+      </div>
+
+      <!-- Platform Mode Switcher (Auto / Desktop Studio / Mobile Compact) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div class="inline-flex rounded-xl bg-studio-card p-1 border border-studio-border text-xs" role="group" aria-label="Platform Layout Mode">
+          <button id="platformAutoBtn" type="button" class="px-2.5 py-1 rounded-lg font-medium transition bg-sky-500 text-slate-950">
+            Auto
+          </button>
+          <button id="platformDesktopBtn" type="button" class="px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition">
+            Desktop
+          </button>
+          <button id="platformMobileBtn" type="button" class="px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition">
+            Mobile
+          </button>
+        </div>
+
+        <button id="saveProjectBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-200 transition">
+          บันทึก .lyricmv.json
+        </button>
+        <label class="px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-200 transition cursor-pointer">
+          โหลด .json
+          <input id="loadProjectInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="exportLrcBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 transition">
+          ส่งออก .lrc
+        </button>
+        <button id="openExportModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 shadow-lg shadow-emerald-500/20 transition">
+          เสร็จสิ้น &amp; ส่งออก .MP4
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl bg-slate-900/95 border border-sky-400/40 px-4 py-3 text-xs text-slate-100 shadow-2xl backdrop-blur">
+    <div class="flex items-start gap-2.5">
+      <span id="toastDot" class="mt-1 w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+      <span id="toastMessage" class="leading-relaxed"></span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="workspaceContainer" class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- Left Column: Audio, Visual Upload & Stage Style Controls -->
+    <section id="leftColumn" class="lg:col-span-4 space-y-4">
+      <!-- 1. Audio Source & Demo Generator -->
+      <div class="rounded-2xl bg-studio-panel border border-studio-border p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">
+            1. เสียงเพลง (Audio Source)
+          </h2>
+          <span id="audioDurationLabel" class="text-xs font-mono text-slate-400">00:00 / 00:00</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-600 hover:border-sky-400 bg-studio-card/70 hover:bg-studio-card p-3 cursor-pointer transition text-center">
+            <span class="text-xs font-semibold text-slate-200">อัปโหลดไฟล์เสียง</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">MP3, WAV, M4A, OGG</span>
+            <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+
+          <button id="genDemoAudioBtn" type="button" class="flex flex-col items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 p-3 transition text-center">
+            <span class="text-xs font-semibold text-purple-200">สร้างเดโมเพลง + เนื้อเพลง</span>
+            <span class="text-[11px] text-purple-300/80 mt-0.5">Web Audio Synth (~24s)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs bg-studio-card rounded-xl px-3 py-2 border border-studio-border/80">
+          <span class="text-slate-400 truncate">ไฟล์ปัจจุบัน:</span>
+          <span id="audioSourceName" class="font-medium text-slate-200 truncate ml-2">ยังไม่ได้เลือกไฟล์เสียง</span>
+        </div>
+
+        <!-- Transport & Scrubber -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button id="playPauseBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20">
+              <span id="playPauseLabel">เล่นเพลง (Play)</span>
+            </button>
+            <button id="stopBtn" type="button" class="py-2 px-3 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-200 text-xs font-medium transition">
+              หยุด
+            </button>
+            <button id="tapStampBtn" type="button" class="py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition" title="กดประทับเวลาปัจจุบันให้บรรทัดที่เลือก">
+              Tap Stamp
+            </button>
+          </div>
+
+          <input id="seekSlider" type="range" min="0" max="30" step="0.05" value="0" class="w-full cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- 2. Visual Upload (Image / Video) & Ratio (16:9 / 9:16) -->
+      <div class="rounded-2xl bg-studio-panel border border-studio-border p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-purple-400">
+            2. พื้นหลัง, ธีม &amp; สัดส่วน (Visual &amp; Ratio)
+          </h2>
+          <span id="ratioBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-studio-card border border-studio-border text-sky-300">
+            16:9 • 1920×1080
+          </span>
+        </div>
+
+        <!-- Video Ratio Toggle -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="ratio16x9Btn" type="button" class="py-2 px-3 rounded-xl text-xs font-semibold border transition bg-sky-500/20 border-sky-400 text-sky-200">
+            16:9 แนวนอน (Landscape)
+          </button>
+          <button id="ratio9x16Btn" type="button" class="py-2 px-3 rounded-xl text-xs font-semibold border transition bg-studio-card border-studio-border text-slate-300 hover:text-white">
+            9:16 แนวตั้ง (Portrait / Reels)
+          </button>
+        </div>
+
+        <!-- Built-in Visualizer Theme & Metadata -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div>
+            <label for="visualThemeSelect" class="block text-slate-300 mb-1">ธีมวิชวลไลเซอร์ (Built-in Theme)</label>
+            <select id="visualThemeSelect" class="w-full rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-purple-400">
+              <option value="aurora-nebula">Aurora Nebula (ออโรร่า)</option>
+              <option value="cyber-wave">Cyber Wave (คลื่นนีออน)</option>
+              <option value="minimal-vinyl">Minimal Vinyl (แผ่นเสียงมินิมอล)</option>
+            </select>
+          </div>
+          <div>
+            <label for="accentColorInput" class="block text-slate-300 mb-1">สีไฮไลต์เนื้อเพลง (Accent)</label>
+            <div class="flex items-center gap-2">
+              <input id="accentColorInput" type="color" value="#38bdf8" class="h-8 w-11 rounded-lg bg-studio-card border border-studio-border cursor-pointer p-0.5" />
+              <span id="accentColorHex" class="font-mono text-[11px] text-slate-300">#38BDF8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Song Title & Artist Metadata Overlay -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <input id="songTitleInput" type="text" placeholder="ชื่อเพลง (แสดงมุมจอ)" class="rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          <input id="songArtistInput" type="text" placeholder="ชื่อศิลปิน / Producer" class="rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <!-- Upload Custom Background Image or Video -->
+        <div class="flex items-center gap-2">
+          <label class="flex-1 flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-600 hover:border-purple-400 bg-studio-card/70 hover:bg-studio-card py-2.5 px-3 cursor-pointer transition text-xs font-medium text-slate-200">
+            <span>อัปโหลดรูปภาพหรือวิดีโอพื้นหลัง</span>
+            <input id="visualFileInput" type="file" accept="image/*,video/*" class="hidden" />
+          </label>
+          <button id="clearVisualBtn" type="button" class="py-2.5 px-3 rounded-xl bg-studio-card hover:bg-rose-500/20 border border-studio-border hover:border-rose-400/50 text-xs text-slate-300 hover:text-rose-200 transition">
+            ล้างไฟล์
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs bg-studio-card rounded-xl px-3 py-2 border border-studio-border/80">
+          <span class="text-slate-400">พื้นหลัง:</span>
+          <span id="visualSourceName" class="font-medium text-slate-200 truncate ml-2">ธีม Aurora Nebula (Default)</span>
+        </div>
+
+        <!-- Motion & Overlay Sliders -->
+        <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>ความมืดฉากหลัง (Dim)</span>
+              <span id="dimValue" class="font-mono text-slate-400">40%</span>
+            </div>
+            <input id="dimSlider" type="range" min="0" max="90" value="40" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>แรงกระเพื่อมตามบีท</span>
+              <span id="beatValue" class="font-mono text-slate-400">65%</span>
+            </div>
+            <input id="beatSlider" type="range" min="0" max="100" value="65" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Lyric Animation & Font Controls -->
+        <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+          <div>
+            <label for="animStyleSelect" class="block text-slate-300 mb-1">สไตล์แอนิเมชันเนื้อเพลง</label>
+            <select id="animStyleSelect" class="w-full rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-sky-400">
+              <option value="karaoke-glow">Karaoke Word Highlight</option>
+              <option value="slide-up">Smooth Fade-Up</option>
+              <option value="beat-pulse">Kinetic Beat Pop</option>
+              <option value="type-focus">Neon Focus Glow</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>ขนาดตัวอักษร</span>
+              <span id="fontSizeValue" class="font-mono text-slate-400">100%</span>
+            </div>
+            <input id="fontSizeSlider" type="range" min="70" max="140" value="100" class="w-full" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Quick Finish & Export Launch Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-studio-panel via-studio-panel to-emerald-950/30 border border-emerald-500/40 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            3. เสร็จสิ้น &amp; ส่งออกวิดีโอ (Export &amp; Save)
+          </h2>
+          <span id="quickPresetTag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            1920 × 1080 · 30 fps
+          </span>
+        </div>
+
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          เมื่อปรับแต่งเสียง พื้นหลัง และซิงค์เนื้อเพลงเสร็จเรียบร้อยแล้ว สามารถเลือกความละเอียด <span class="font-mono text-sky-300">1920 × 1080</span> หรือ <span class="font-mono text-sky-300">1280 × 720</span> (30 fps รวมเสียง) และบันทึกเป็นไฟล์ <span class="font-mono text-emerald-300">.mp4</span> ได้ทันที
+        </p>
+
+        <button id="openExportCardBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+          <span>เสร็จสิ้นทุกขั้นตอน — เปิดหน้าต่างส่งออก .MP4</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Center Column: Live Lyric MV Stage -->
+    <section id="centerColumn" class="lg:col-span-4 flex flex-col items-center space-y-3">
+      <div class="w-full rounded-2xl bg-studio-panel border border-studio-border p-3 sm:p-4 flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">
+            Live MV Stage
+          </span>
+          <span id="liveTimecode" class="text-xs font-mono px-2 py-0.5 rounded bg-studio-card border border-studio-border text-sky-300">
+            00:00.00
+          </span>
+        </div>
+
+        <!-- Stage Wrapper adapts smoothly between 16:9 and 9:16 -->
+        <div id="stageFrame" class="w-full aspect-video rounded-xl overflow-hidden bg-black border border-studio-border shadow-2xl relative flex items-center justify-center transition-all duration-300">
+          <canvas id="mvCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Quick Sync Bar under Stage -->
+        <div class="w-full mt-3 pt-3 border-t border-studio-border/80 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Global Offset:</span>
+            <button id="offsetMinusBtn" type="button" class="px-2 py-1 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border font-mono">-0.2s</button>
+            <span id="globalOffsetLabel" class="font-mono text-sky-300 min-w-[54px] text-center">+0.0s</span>
+            <button id="offsetPlusBtn" type="button" class="px-2 py-1 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border font-mono">+0.2s</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline text-[11px] text-slate-500">คีย์ลัด: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Tab</kbd> Tap Sync</span>
+            <button id="offsetResetBtn" type="button" class="text-[11px] text-slate-400 hover:text-white underline">
+              รีเซ็ต Offset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: AI + Manual Lyrics Sync Editor -->
+    <section id="rightColumn" class="lg:col-span-4 rounded-2xl bg-studio-panel border border-studio-border p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">
+            4. ซิงค์เนื้อเพลง (AI Auto-Draft + Manual)
+          </h2>
+          <p class="text-[11px] text-slate-400">
+            นำเข้า .lrc / เนื้อเพลงเปล่า, ให้ AI ประเมินจังหวะเบื้องต้น แล้วปรับละเอียดรายบรรทัด
+          </p>
+        </div>
+        <span id="lineCountBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-studio-card border border-studio-border text-slate-300">
+          0 แถว
+        </span>
+      </div>
+
+      <!-- Import Lyrics & AI Auto-Draft Sync Actions -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label class="flex items-center justify-center rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border py-2 px-3 text-xs font-medium text-slate-200 cursor-pointer transition">
+          นำเข้า .lrc / .txt
+          <input id="lyricsFileInput" type="file" accept=".lrc,.txt,text/plain" class="hidden" />
+        </label>
+
+        <button id="aiAutoSyncBtn" type="button" class="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500/20 to-purple-500/20 hover:from-sky-500/30 hover:to-purple-500/30 border border-sky-400/40 py-2 px-3 text-xs font-bold text-sky-200 transition">
+          <span>AI Auto-Draft Sync</span>
+        </button>
+      </div>
+
+      <!-- Raw Lyrics Paste / Edit Box -->
+      <div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+          <span>วางเนื้อเพลงหรือ LRC แล้วกดแปลงเป็นไทม์ไลน์</span>
+          <button id="applyRawLyricsBtn" type="button" class="text-sky-400 hover:text-sky-300 font-semibold">
+            อัปเดตบรรทัดจากกล่องข้อความ →
+          </button>
+        </div>
+        <textarea id="rawLyricsTextarea" rows="4" placeholder="วางเนื้อเพลงแต่ละบรรทัด หรือรูปแบบ [00:12.50] เนื้อเพลง..." class="w-full rounded-xl bg-studio-card border border-studio-border p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
+      </div>
+
+      <!-- Add New Line Bar -->
+      <div class="flex items-center gap-2">
+        <input id="newLineTextInput" type="text" placeholder="เพิ่มบรรทัดเนื้อเพลงใหม่..." class="flex-1 rounded-xl bg-studio-card border border-studio-border px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+        <button id="addLineBtn" type="button" class="px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-semibold text-sky-300 transition">
+          + เพิ่ม
+        </button>
+      </div>
+
+      <!-- Timeline Lines List -->
+      <div id="lyricsTimelineList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+        <div class="rounded-xl bg-studio-card/60 border border-dashed border-studio-border p-6 text-center text-xs text-slate-400">
+          ยังไม่มีบรรทัดเนื้อเพลง — กด <span class="text-purple-300 font-semibold">สร้างเดโมเพลง + เนื้อเพลง</span> หรือวางเนื้อเพลงแล้วกดอัปเดต
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Final Export & Save Modal (1920x1080 & 1280x720 .mp4 + .lrc + .lyricmv.json) -->
+  <div id="exportModalOverlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-3xl bg-studio-panel border border-studio-border shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between bg-slate-900/60">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-white">เสร็จสิ้น &amp; ส่งออกวิดีโอ (Export &amp; Save Studio)</h3>
+            <span id="codecEngineBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+              ตรวจสอบตัวเข้ารหัส...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            เลือกความละเอียดและรูปแบบการบันทึกไฟล์ลงในเครื่องของคุณ (ประมวลผลแบบ Local-First 100%)
+          </p>
+        </div>
+        <button id="closeExportModalBtn" type="button" class="w-8 h-8 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4">
+        <!-- Step A: Select Resolution & FPS Preset -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-sky-400">
+              1. เลือกคุณภาพและความละเอียดวิดีโอ (.MP4)
+            </label>
+            <span id="modalRatioHint" class="text-[11px] font-mono text-slate-400">
+              สัดส่วนปัจจุบัน: 16:9 แนวนอน
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 1080p Preset Card -->
+            <button id="preset1080Btn" type="button" class="text-left rounded-2xl p-3.5 border-2 border-sky-400 bg-sky-500/10 transition relative">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold text-white">Full HD 1080p (.mp4)</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-400 text-slate-950">แนะนำ</span>
+              </div>
+              <div id="preset1080Label" class="text-xs font-mono font-semibold text-sky-200">
+                1920 × 1080 · 30 fps · includes audio
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                คมชัดสูงสุดสำหรับ YouTube, จอใหญ่ และงานมาสเตอร์
+              </p>
+            </button>
+
+            <!-- 720p Preset Card -->
+            <button id="preset720Btn" type="button" class="text-left rounded-2xl p-3.5 border-2 border-studio-border bg-studio-card hover:border-slate-600 transition relative">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold text-slate-100">HD 720p (.mp4)</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">เรนเดอร์ไว</span>
+              </div>
+              <div id="preset720Label" class="text-xs font-mono font-semibold text-slate-200">
+                1280 × 720 · 30 fps · includes audio
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                ไฟล์ขนาดกะทัดรัด เรนเดอร์รวดเร็ว เหมาะสำหรับแชร์โซเชียล
+              </p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step B: Export Range (Full Song vs Quick Test Clip) -->
+        <div class="rounded-2xl bg-studio-card/80 border border-studio-border p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-200">2. ช่วงเวลาที่ต้องการเรนเดอร์ (Export Range)</span>
+            <div class="inline-flex rounded-xl bg-studio-panel p-1 border border-studio-border text-[11px]">
+              <button id="rangeFullBtn" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-500 text-slate-950 transition">
+                เต็มเพลง (Full Song)
+              </button>
+              <button id="rangeTest15Btn" type="button" class="px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition">
+                ทดสอบ 15 วินาทีแรก
+              </button>
+              <button id="rangeCustomBtn" type="button" class="px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition">
+                กำหนดเอง
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label for="exportStartInput" class="block text-slate-400 mb-1">เริ่มที่ (วินาที)</label>
+              <input id="exportStartInput" type="number" min="0" step="0.5" value="0" class="w-full rounded-xl bg-studio-panel border border-studio-border px-3 py-1.5 font-mono text-slate-100" />
+            </div>
+            <div>
+              <label for="exportEndInput" class="block text-slate-400 mb-1">สิ้นสุด (วินาที, 0 = จบเพลง)</label>
+              <input id="exportEndInput" type="number" min="0" step="0.5" value="0" class="w-full rounded-xl bg-studio-panel border border-studio-border px-3 py-1.5 font-mono text-slate-100" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step C: Render Action & Live Progress -->
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <button id="startExportBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
+              เรนเดอร์และบันทึกเป็น .MP4 (1920 × 1080 · 30 fps · includes audio)
+            </button>
+            <button id="cancelExportBtn" type="button" disabled class="py-3 px-4 rounded-xl bg-studio-card border border-studio-border text-slate-400 text-xs font-semibold disabled:opacity-40 hover:text-rose-300 transition">
+              ยกเลิก
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="w-full h-2.5 rounded-full bg-studio-card overflow-hidden border border-studio-border">
+              <div id="exportProgressBar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-150"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="exportStatusText" class="text-slate-300">
+                พร้อมเรนเดอร์ • กรุณาเปิดแท็บนี้ค้างไว้จนกว่าการบันทึกจะเสร็จสมบูรณ์
+              </span>
+              <span id="exportFrameCounter" class="font-mono text-slate-400">0 / 0 frames</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rendered Video Preview & Instant Save Box -->
+        <div id="downloadResultBox" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/40 p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-emerald-300">สร้างไฟล์วิดีโอเสร็จสมบูรณ์!</div>
+              <div id="downloadFileLabel" class="text-[11px] font-mono text-slate-300">lyric-mv-1920x1080-30fps.mp4</div>
+            </div>
+            <a id="downloadVideoLink" download="lyric-mv-1920x1080-30fps.mp4" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs shadow-md transition">
+              ดาวน์โหลดไฟล์วิดีโอ
+            </a>
+          </div>
+          <video id="renderedPreviewVideo" controls playsinline class="w-full max-h-56 rounded-xl bg-black border border-studio-border"></video>
+        </div>
+
+        <!-- Step D: Companion Save Options (.lrc & .lyricmv.json) -->
+        <div class="pt-3 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">บันทึกไฟล์ประกอบโปรเจกต์เก็บไว้แก้ไขภายหลัง:</span>
+          <div class="flex items-center gap-2">
+            <button id="modalSaveLrcBtn" type="button" class="px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-sky-300 transition">
+              บันทึกเนื้อเพลง (.lrc)
+            </button>
+            <button id="modalSaveProjectBtn" type="button" class="px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 border border-studio-border text-xs font-medium text-purple-300 transition">
+              บันทึกโปรเจกต์ (.lyricmv.json)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Make a Lyric MV from Your Song
+     * Self-contained local-first client application:
+     * - Web Audio API playback + real-time frequency/energy analysis + built-in demo synth song
+     * - AI Auto-Draft Sync heuristic (audio onset/energy + syllable/line weight + duration pacing)
+     * - Manual Sync Studio (Tab / button Tap Stamp, -0.1s/+0.1s nudge, global offset)
+     * - Procedural Visualizer Themes (Aurora Nebula, Cyber Wave, Minimal Vinyl) + Custom Image/Video upload + Song Metadata
+     * - Dynamic 16:9 & 9:16 Aspect Ratios with 1080p & 720p @ 30fps export presets
+     * - Deterministic Frame-by-Frame .MP4 Exporter (WebCodecs H.264/AAC + ESM mp4-muxer) with automatic MediaRecorder fallback
+     */
+
+    const state = {
+      platformMode: 'auto', // 'auto' | 'desktop' | 'mobile'
+      ratio: '16:9', // '16:9' | '9:16'
+      exportQuality: '1080p', // '1080p' | '720p'
+      exportRangeMode: 'full', // 'full' | 'test15' | 'custom'
+      lines: [], // Array<{ id: string, time: number, text: string }>
+      selectedLineIndex: 0,
+      globalOffset: 0,
+      dimAmount: 0.40,
+      beatReactivity: 0.65,
+      visualTheme: 'aurora-nebula',
+      accentColor: '#38bdf8',
+      songTitle: '',
+      songArtist: '',
+      animStyle: 'karaoke-glow',
+      fontScale: 1.0,
+      visual: {
+        type: 'none', // 'none' | 'image' | 'video'
+        name: 'ธีม Aurora Nebula (Default)',
+        url: null,
+        imageEl: null,
+        videoEl: null
+      },
+      audio: {
+        sourceName: 'ยังไม่ได้เลือกไฟล์เสียง',
+        duration: 24,
+        isDemo: false
+      },
+      exporting: {
+        active: false,
+        cancelled: false,
+        recorder: null
+      }
+    };
+
+    // DOM References
+    const el = {
+      workspaceContainer: document.getElementById('workspaceContainer'),
+      leftColumn: document.getElementById('leftColumn'),
+      centerColumn: document.getElementById('centerColumn'),
+      rightColumn: document.getElementById('rightColumn'),
+      platformAutoBtn: document.getElementById('platformAutoBtn'),
+      platformDesktopBtn: document.getElementById('platformDesktopBtn'),
+      platformMobileBtn: document.getElementById('platformMobileBtn'),
+      audioFileInput: document.getElementById('audioFileInput'),
+      genDemoAudioBtn: document.getElementById('genDemoAudioBtn'),
+      audioSourceName: document.getElementById('audioSourceName'),
+      audioDurationLabel: document.getElementById('audioDurationLabel'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      playPauseLabel: document.getElementById('playPauseLabel'),
+      stopBtn: document.getElementById('stopBtn'),
+      tapStampBtn: document.getElementById('tapStampBtn'),
+      seekSlider: document.getElementById('seekSlider'),
+      ratio16x9Btn: document.getElementById('ratio16x9Btn'),
+      ratio9x16Btn: document.getElementById('ratio9x16Btn'),
+      ratioBadge: document.getElementById('ratioBadge'),
+      visualThemeSelect: document.getElementById('visualThemeSelect'),
+      accentColorInput: document.getElementById('accentColorInput'),
+      accentColorHex: document.getElementById('accentColorHex'),
+      songTitleInput: document.getElementById('songTitleInput'),
+      songArtistInput: document.getElementById('songArtistInput'),
+      stageFrame: document.getElementById('stageFrame'),
+      mvCanvas: document.getElementById('mvCanvas'),
+      visualFileInput: document.getElementById('visualFileInput'),
+      clearVisualBtn: document.getElementById('clearVisualBtn'),
+      visualSourceName: document.getElementById('visualSourceName'),
+      dimSlider: document.getElementById('dimSlider'),
+      dimValue: document.getElementById('dimValue'),
+      beatSlider: document.getElementById('beatSlider'),
+      beatValue: document.getElementById('beatValue'),
+      animStyleSelect: document.getElementById('animStyleSelect'),
+      fontSizeSlider: document.getElementById('fontSizeSlider'),
+      fontSizeValue: document.getElementById('fontSizeValue'),
+      liveTimecode: document.getElementById('liveTimecode'),
+      offsetMinusBtn: document.getElementById('offsetMinusBtn'),
+      offsetPlusBtn: document.getElementById('offsetPlusBtn'),
+      offsetResetBtn: document.getElementById('offsetResetBtn'),
+      globalOffsetLabel: document.getElementById('globalOffsetLabel'),
+      lyricsFileInput: document.getElementById('lyricsFileInput'),
+      aiAutoSyncBtn: document.getElementById('aiAutoSyncBtn'),
+      rawLyricsTextarea: document.getElementById('rawLyricsTextarea'),
+      applyRawLyricsBtn: document.getElementById('applyRawLyricsBtn'),
+      newLineTextInput: document.getElementById('newLineTextInput'),
+      addLineBtn: document.getElementById('addLineBtn'),
+      lyricsTimelineList: document.getElementById('lyricsTimelineList'),
+      lineCountBadge: document.getElementById('lineCountBadge'),
+      saveProjectBtn: document.getElementById('saveProjectBtn'),
+      loadProjectInput: document.getElementById('loadProjectInput'),
+      exportLrcBtn: document.getElementById('exportLrcBtn'),
+      openExportModalBtn: document.getElementById('openExportModalBtn'),
+      openExportCardBtn: document.getElementById('openExportCardBtn'),
+      quickPresetTag: document.getElementById('quickPresetTag'),
+      exportModalOverlay: document.getElementById('exportModalOverlay'),
+      closeExportModalBtn: document.getElementById('closeExportModalBtn'),
+      codecEngineBadge: document.getElementById('codecEngineBadge'),
+      modalRatioHint: document.getElementById('modalRatioHint'),
+      preset1080Btn: document.getElementById('preset1080Btn'),
+      preset720Btn: document.getElementById('preset720Btn'),
+      preset1080Label: document.getElementById('preset1080Label'),
+      preset720Label: document.getElementById('preset720Label'),
+      rangeFullBtn: document.getElementById('rangeFullBtn'),
+      rangeTest15Btn: document.getElementById('rangeTest15Btn'),
+      rangeCustomBtn: document.getElementById('rangeCustomBtn'),
+      exportStartInput: document.getElementById('exportStartInput'),
+      exportEndInput: document.getElementById('exportEndInput'),
+      startExportBtn: document.getElementById('startExportBtn'),
+      cancelExportBtn: document.getElementById('cancelExportBtn'),
+      exportProgressBar: document.getElementById('exportProgressBar'),
+      exportStatusText: document.getElementById('exportStatusText'),
+      exportFrameCounter: document.getElementById('exportFrameCounter'),
+      downloadResultBox: document.getElementById('downloadResultBox'),
+      downloadFileLabel: document.getElementById('downloadFileLabel'),
+      downloadVideoLink: document.getElementById('downloadVideoLink'),
+      renderedPreviewVideo: document.getElementById('renderedPreviewVideo'),
+      modalSaveLrcBtn: document.getElementById('modalSaveLrcBtn'),
+      modalSaveProjectBtn: document.getElementById('modalSaveProjectBtn'),
+      toastBanner: document.getElementById('toastBanner'),
+      toastMessage: document.getElementById('toastMessage')
+    };
+
+    const ctx = el.mvCanvas.getContext('2d');
+
+    // Compute exact export dimensions for active Ratio (16:9 or 9:16) and Quality (1080p or 720p)
+    function getExportSpec(ratio = state.ratio, quality = state.exportQuality) {
+      if (ratio === '16:9') {
+        if (quality === '720p') {
+          return {
+            width: 1280,
+            height: 720,
+            fps: 30,
+            label: '1280 × 720 · 30 fps · includes audio',
+            shortTag: '1280 × 720 · 30 fps'
+          };
+        }
+        return {
+          width: 1920,
+          height: 1080,
+          fps: 30,
+          label: '1920 × 1080 · 30 fps · includes audio',
+          shortTag: '1920 × 1080 · 30 fps'
+        };
+      } else {
+        if (quality === '720p') {
+          return {
+            width: 720,
+            height: 1280,
+            fps: 30,
+            label: '720 × 1280 · 30 fps · includes audio',
+            shortTag: '720 × 1280 · 30 fps'
+          };
+        }
+        return {
+          width: 1080,
+          height: 1920,
+          fps: 30,
+          label: '1080 × 1920 · 30 fps · includes audio',
+          shortTag: '1080 × 1920 · 30 fps'
+        };
+      }
+    }
+
+    function updateExportPresetLabels() {
+      const spec1080 = getExportSpec(state.ratio, '1080p');
+      const spec720 = getExportSpec(state.ratio, '720p');
+      const activeSpec = getExportSpec(state.ratio, state.exportQuality);
+
+      el.preset1080Label.textContent = spec1080.label;
+      el.preset720Label.textContent = spec720.label;
+      el.quickPresetTag.textContent = activeSpec.shortTag;
+      el.ratioBadge.textContent = `${state.ratio} • ${activeSpec.width}×${activeSpec.height}`;
+      el.modalRatioHint.textContent =
+        state.ratio === '16:9' ? 'สัดส่วนปัจจุบัน: 16:9 แนวนอน (Landscape)' : 'สัดส่วนปัจจุบัน: 9:16 แนวตั้ง (Portrait)';
+
+      if (state.exportQuality === '1080p') {
+        el.preset1080Btn.className = 'text-left rounded-2xl p-3.5 border-2 border-sky-400 bg-sky-500/10 transition relative';
+        el.preset720Btn.className = 'text-left rounded-2xl p-3.5 border-2 border-studio-border bg-studio-card hover:border-slate-600 transition relative';
+      } else {
+        el.preset720Btn.className = 'text-left rounded-2xl p-3.5 border-2 border-sky-400 bg-sky-500/10 transition relative';
+        el.preset1080Btn.className = 'text-left rounded-2xl p-3.5 border-2 border-studio-border bg-studio-card hover:border-slate-600 transition relative';
+      }
+
+      el.startExportBtn.textContent = `เรนเดอร์และบันทึกเป็น .MP4 (${activeSpec.label})`;
+    }
+
+    // Web Audio Engine (supports uploaded audio files + synthesized demo track + MediaStreamDestination for export)
+    const audioEngine = {
+      ctx: null,
+      analyser: null,
+      freqData: null,
+      audioEl: new Audio(),
+      mediaElementSource: null,
+      destStream: null,
+      demoBuffer: null,
+      demoSourceNode: null,
+      isPlaying: false,
+      playStartCtxTime: 0,
+      playStartSongOffset: 0,
+      pausedSongTime: 0,
+      duration: 24,
+      decodedBuffer: null,
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 256;
+          this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+          this.destStream = this.ctx.createMediaStreamDestination();
+          this.analyser.connect(this.ctx.destination);
+          this.analyser.connect(this.destStream);
+
+          this.audioEl.crossOrigin = 'anonymous';
+          this.mediaElementSource = this.ctx.createMediaElementSource(this.audioEl);
+          this.mediaElementSource.connect(this.analyser);
+
+          this.audioEl.addEventListener('ended', () => {
+            this.isPlaying = false;
+            this.pausedSongTime = 0;
+            updatePlayButtonUI();
+          });
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      async loadUploadedFile(file) {
+        this.pause();
+        this.ensureContext();
+        if (state.audio.objectUrl) {
+          URL.revokeObjectURL(state.audio.objectUrl);
+        }
+        const url = URL.createObjectURL(file);
+        state.audio.objectUrl = url;
+        state.audio.isDemo = false;
+        state.audio.sourceName = file.name;
+        this.demoBuffer = null;
+
+        // Auto-fill song title if empty
+        if (!state.songTitle) {
+          const baseName = file.name.replace(/\.[^/.]+$/, '');
+          state.songTitle = baseName;
+          el.songTitleInput.value = baseName;
+        }
+
+        // Decode audio for AI Auto-Draft energy peak estimation & deterministic WebCodecs export
+        try {
+          const arrayBuf = await file.arrayBuffer();
+          this.decodedBuffer = await this.ctx.decodeAudioData(arrayBuf.slice(0));
+          this.duration = this.decodedBuffer.duration || 30;
+        } catch (err) {
+          this.decodedBuffer = null;
+        }
+
+        this.audioEl.src = url;
+        await new Promise((resolve) => {
+          const onLoaded = () => {
+            if (!this.decodedBuffer && isFinite(this.audioEl.duration) && this.audioEl.duration > 0) {
+              this.duration = this.audioEl.duration;
+            }
+            resolve();
+          };
+          this.audioEl.addEventListener('loadedmetadata', onLoaded, { once: true });
+          this.audioEl.load();
+          setTimeout(resolve, 600);
+        });
+
+        this.pausedSongTime = 0;
+        syncAudioMetaUI();
+        showToast(`โหลดไฟล์เสียง "${file.name}" เรียบร้อย`);
+      },
+
+      createSynthDemoBuffer(durationSec = 24) {
+        this.ensureContext();
+        const sr = this.ctx.sampleRate;
+        const length = Math.floor(durationSec * sr);
+        const buf = this.ctx.createBuffer(2, length, sr);
+        const left = buf.getChannelData(0);
+        const right = buf.getChannelData(1);
+
+        const bpm = 120;
+        const beatSec = 60 / bpm;
+        const chordNotes = [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 349.23],
+          [196.00, 246.94, 293.66, 392.00]
+        ];
+
+        for (let i = 0; i < length; i++) {
+          const t = i / sr;
+          const beatIdx = Math.floor(t / beatSec);
+          const beatPhase = (t % beatSec) / beatSec;
+          const barIdx = Math.floor(beatIdx / 4) % chordNotes.length;
+
+          const kickEnv = Math.exp(-beatPhase * 14);
+          const kickFreq = 52 + kickEnv * 95;
+          const kick = Math.sin(2 * Math.PI * kickFreq * beatPhase) * kickEnv * 0.45;
+
+          const chord = chordNotes[barIdx];
+          let pad = 0;
+          for (let n = 0; n < chord.length; n++) {
+            const freq = chord[n] * (1 + 0.002 * Math.sin(t * 2.5 + n));
+            pad += Math.sin(2 * Math.PI * freq * t) * 0.08;
+          }
+
+          const arpStep = Math.floor(t / (beatSec / 2));
+          const arpPhase = (t % (beatSec / 2)) / (beatSec / 2);
+          const arpNote = chord[arpStep % chord.length] * (arpStep % 4 === 0 ? 2 : 1);
+          const arpEnv = Math.exp(-arpPhase * 9);
+          const arp = Math.sin(2 * Math.PI * arpNote * t) * arpEnv * 0.14;
+
+          const sampleL = Math.max(-0.95, Math.min(0.95, kick + pad + arp));
+          const sampleR = Math.max(-0.95, Math.min(0.95, kick + pad * 0.95 + arp * 1.05));
+          left[i] = sampleL;
+          right[i] = sampleR;
+        }
+        return buf;
+      },
+
+      loadDemoTrack() {
+        this.pause();
+        this.ensureContext();
+        this.demoBuffer = this.createSynthDemoBuffer(24);
+        this.decodedBuffer = this.demoBuffer;
+        this.duration = 24;
+        this.pausedSongTime = 0;
+        state.audio.isDemo = true;
+        state.audio.sourceName = 'Studio Synth Demo (120 BPM • 24s)';
+        this.audioEl.removeAttribute('src');
+
+        if (!state.songTitle) {
+          state.songTitle = 'Midnight Echoes (Demo)';
+          el.songTitleInput.value = state.songTitle;
+        }
+        if (!state.songArtist) {
+          state.songArtist = 'Local MV Studio';
+          el.songArtistInput.value = state.songArtist;
+        }
+
+        const sampleLyrics = [
+          'แสงแรกยามเช้าส่องผ่านหน้าต่างบานเดิม',
+          'เสียงเพลงในใจเริ่มบรรเลงอีกครั้ง',
+          'ก้าวเดินต่อไปไม่หวั่นแม้ทางจะไกล',
+          'จังหวะหัวใจยังเต้นไปพร้อมเสียงดนตรี',
+          'ทุกความฝันกำลังเรียงร้อยเป็นท่วงทำนอง',
+          'สร้างเรื่องราวของเราในทุกวินาที'
+        ];
+        state.lines = sampleLyrics.map((text, idx) => ({
+          id: uid(),
+          time: Number((idx * 3.6 + 0.5).toFixed(2)),
+          text
+        }));
+        state.selectedLineIndex = 0;
+        el.rawLyricsTextarea.value = sampleLyrics.join('\n');
+
+        syncAudioMetaUI();
+        renderLyricsList();
+        showToast('สร้างเดโมเพลงและเนื้อเพลงตัวอย่างพร้อมใช้งานแล้ว');
+      },
+
+      play() {
+        this.ensureContext();
+        if (this.isPlaying) return;
+
+        if (state.audio.isDemo && this.demoBuffer) {
+          this.stopDemoNode();
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.demoBuffer;
+          src.connect(this.analyser);
+          const offset = Math.min(this.pausedSongTime, Math.max(0, this.duration - 0.1));
+          src.start(0, offset);
+          src.onended = () => {
+            if (this.isPlaying && state.audio.isDemo) {
+              this.isPlaying = false;
+              this.pausedSongTime = 0;
+              updatePlayButtonUI();
+            }
+          };
+          this.demoSourceNode = src;
+          this.playStartCtxTime = this.ctx.currentTime;
+          this.playStartSongOffset = offset;
+          this.isPlaying = true;
+        } else if (this.audioEl.src) {
+          this.audioEl.currentTime = this.pausedSongTime;
+          this.audioEl.play().catch(() => {});
+          this.isPlaying = true;
+        } else {
+          this.playStartCtxTime = this.ctx.currentTime;
+          this.playStartSongOffset = this.pausedSongTime;
+          this.isPlaying = true;
+        }
+        syncVisualVideoPlayback(true);
+        updatePlayButtonUI();
+      },
+
+      pause() {
+        if (!this.isPlaying) {
+          syncVisualVideoPlayback(false);
+          updatePlayButtonUI();
+          return;
+        }
+        const now = this.getCurrentTime();
+        this.pausedSongTime = now;
+        this.isPlaying = false;
+
+        if (state.audio.isDemo) {
+          this.stopDemoNode();
+        } else if (this.audioEl.src) {
+          this.audioEl.pause();
+        }
+        syncVisualVideoPlayback(false);
+        updatePlayButtonUI();
+      },
+
+      stop() {
+        this.pause();
+        this.pausedSongTime = 0;
+        if (this.audioEl.src) {
+          try { this.audioEl.currentTime = 0; } catch (e) {}
+        }
+        if (state.visual.videoEl) {
+          try { state.visual.videoEl.currentTime = 0; } catch (e) {}
+        }
+        updatePlayButtonUI();
+      },
+
+      seek(sec) {
+        const clamped = Math.max(0, Math.min(this.duration, Number(sec) || 0));
+        this.pausedSongTime = clamped;
+        if (this.isPlaying) {
+          if (state.audio.isDemo) {
+            this.stopDemoNode();
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.demoBuffer;
+            src.connect(this.analyser);
+            src.start(0, clamped);
+            this.demoSourceNode = src;
+            this.playStartCtxTime = this.ctx.currentTime;
+            this.playStartSongOffset = clamped;
+          } else if (this.audioEl.src) {
+            this.audioEl.currentTime = clamped;
+          }
+        } else if (this.audioEl.src) {
+          try { this.audioEl.currentTime = clamped; } catch (e) {}
+        }
+
+        if (state.visual.videoEl && isFinite(state.visual.videoEl.duration) && state.visual.videoEl.duration > 0) {
+          try {
+            state.visual.videoEl.currentTime = clamped % state.visual.videoEl.duration;
+          } catch (e) {}
+        }
+      },
+
+      stopDemoNode() {
+        if (this.demoSourceNode) {
+          try {
+            this.demoSourceNode.onended = null;
+            this.demoSourceNode.stop();
+            this.demoSourceNode.disconnect();
+          } catch (e) {}
+          this.demoSourceNode = null;
+        }
+      },
+
+      getCurrentTime() {
+        if (!this.isPlaying) {
+          return this.pausedSongTime;
+        }
+        if (state.audio.isDemo) {
+          const elapsed = this.ctx ? (this.ctx.currentTime - this.playStartCtxTime) : 0;
+          return Math.min(this.duration, this.playStartSongOffset + elapsed);
+        }
+        if (this.audioEl.src) {
+          return this.audioEl.currentTime || 0;
+        }
+        const elapsed = this.ctx ? (this.ctx.currentTime - this.playStartCtxTime) : 0;
+        if (elapsed >= this.duration) {
+          this.isPlaying = false;
+          this.pausedSongTime = 0;
+          updatePlayButtonUI();
+          return 0;
+        }
+        return this.playStartSongOffset + elapsed;
+      },
+
+      getAudioMetrics(timeSec, deterministic = false) {
+        if (!deterministic && this.isPlaying && this.analyser && this.freqData) {
+          this.analyser.getByteFrequencyData(this.freqData);
+          let bassSum = 0;
+          for (let i = 0; i < 14; i++) bassSum += this.freqData[i];
+          const bass = Math.min(1, (bassSum / (14 * 255)) * 1.35);
+
+          let midSum = 0;
+          for (let i = 14; i < 64; i++) midSum += this.freqData[i];
+          const mid = Math.min(1, (midSum / (50 * 255)) * 1.45);
+          return { bass, mid, bins: this.freqData };
+        }
+
+        // Deterministic PCM energy sampling when decodedBuffer exists (ideal for frame-by-frame WebCodecs export)
+        const bins = new Uint8Array(64);
+        if (this.decodedBuffer) {
+          const sr = this.decodedBuffer.sampleRate;
+          const ch0 = this.decodedBuffer.getChannelData(0);
+          const centerIdx = Math.max(0, Math.min(ch0.length - 1, Math.floor(timeSec * sr)));
+          const win = Math.max(64, Math.floor(sr * 0.03));
+          const start = Math.max(0, centerIdx - Math.floor(win / 2));
+          const end = Math.min(ch0.length, start + win);
+          let sumSq = 0;
+          for (let i = start; i < end; i++) {
+            const s = ch0[i];
+            sumSq += s * s;
+          }
+          const rms = end > start ? Math.sqrt(sumSq / (end - start)) : 0;
+          const bass = Math.min(1, rms * 3.1);
+          const mid = Math.min(1, rms * 2.3);
+          for (let i = 0; i < 64; i++) {
+            const wave = 0.45 + 0.55 * Math.sin(i * 0.34 + timeSec * 10);
+            const falloff = 1 - (i / 64) * 0.62;
+            bins[i] = Math.min(255, Math.round(bass * 255 * wave * falloff));
+          }
+          return { bass, mid, bins };
+        }
+
+        const pulseBeat = Math.pow(Math.max(0, Math.sin(timeSec * Math.PI * 2)), 4);
+        const bass = this.isPlaying || deterministic ? 0.25 + pulseBeat * 0.45 : pulseBeat * 0.25;
+        const mid = 0.2 + 0.15 * Math.sin(timeSec * 3.1);
+        for (let i = 0; i < 64; i++) {
+          const wave = 0.45 + 0.55 * Math.sin(i * 0.32 + timeSec * 8);
+          const falloff = 1 - (i / 64) * 0.6;
+          bins[i] = Math.min(255, Math.round((bass * 0.75 + mid * 0.35) * 255 * wave * falloff));
+        }
+        return { bass, mid, bins };
+      }
+    };
+
+    // Utility Helpers
+    function uid() {
+      return 'ln_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function formatTimecode(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
+    }
+
+    function formatSimpleClock(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isWarn = false) {
+      el.toastMessage.textContent = msg;
+      el.toastBanner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toastBanner.classList.add('hidden');
+      }, isWarn ? 4500 : 2800);
+    }
+
+    // LRC & Plain Lyrics Parser
+    function parseLyricsInput(rawText) {
+      const lines = rawText.split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+      const parsed = [];
+      const lrcTagRegex = /\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]/g;
+
+      for (const row of lines) {
+        const matches = [...row.matchAll(lrcTagRegex)];
+        const cleanText = row
+          .replace(lrcTagRegex, '')
+          .replace(/<\d{1,2}:\d{2}(?:\.\d{1,3})?>/g, '')
+          .trim();
+
+        if (!cleanText) continue;
+
+        if (matches.length > 0) {
+          for (const m of matches) {
+            const t = Number(m[1]) * 60 + Number(m[2]);
+            parsed.push({ id: uid(), time: Number(t.toFixed(2)), text: cleanText });
+          }
+        } else {
+          parsed.push({ id: uid(), time: null, text: cleanText });
+        }
+      }
+      return parsed;
+    }
+
+    /**
+     * AI Auto-Draft Sync Heuristic:
+     * Combines decoded audio energy envelope (when available) with syllable/character weight
+     * and total track duration to propose initial line timestamps that users can refine manually.
+     */
+    function runAiAutoDraftSync() {
+      if (state.lines.length === 0) {
+        const fromBox = parseLyricsInput(el.rawLyricsTextarea.value);
+        if (fromBox.length === 0) {
+          showToast('กรุณาใส่เนื้อเพลงหรือสร้างเดโมก่อนใช้ AI Auto-Draft Sync', true);
+          return;
+        }
+        state.lines = fromBox;
+      }
+
+      const duration = Math.max(8, audioEngine.duration || 24);
+      const startMargin = Math.min(1.5, duration * 0.04);
+      const usableSpan = Math.max(4, duration - startMargin - 1.2);
+
+      // Weight each line by text length / estimated syllables
+      const weights = state.lines.map((ln) => Math.max(4, ln.text.replace(/\s+/g, '').length));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+      // Extract coarse energy peaks from decodedBuffer if available
+      const peaks = [];
+      if (audioEngine.decodedBuffer) {
+        const buf = audioEngine.decodedBuffer;
+        const sr = buf.sampleRate;
+        const ch = buf.getChannelData(0);
+        const hop = Math.max(1, Math.floor(sr * 0.25)); // 250ms buckets
+        for (let i = 0; i < ch.length; i += hop) {
+          let sum = 0;
+          const end = Math.min(ch.length, i + hop);
+          for (let j = i; j < end; j++) sum += ch[j] * ch[j];
+          peaks.push({ time: i / sr, energy: Math.sqrt(sum / Math.max(1, end - i)) });
+        }
+      }
+
+      let cursor = startMargin;
+      state.lines = state.lines.map((ln, idx) => {
+        if (idx === 0) {
+          return { ...ln, time: Number(startMargin.toFixed(2)) };
+        }
+        const share = (weights[idx - 1] / totalWeight) * usableSpan;
+        let candidate = cursor + share;
+
+        // Snap slightly toward nearby energy peak within +/- 0.45s if decoded audio exists
+        if (peaks.length > 0) {
+          let bestPeak = null;
+          let bestScore = -1;
+          for (const p of peaks) {
+            const dist = Math.abs(p.time - candidate);
+            if (dist <= 0.45) {
+              const score = p.energy * (1 - dist / 0.5);
+              if (score > bestScore) {
+                bestScore = score;
+                bestPeak = p.time;
+              }
+            }
+          }
+          if (bestPeak !== null && bestPeak > cursor + 0.4) {
+            candidate = candidate * 0.55 + bestPeak * 0.45;
+          }
+        }
+
+        cursor = candidate;
+        return { ...ln, time: Number(Math.min(duration - 0.5, candidate).toFixed(2)) };
+      });
+
+      renderLyricsList();
+      showToast(`AI Auto-Draft Sync คำนวณเวลาเบื้องต้นให้ ${state.lines.length} บรรทัดแล้ว`);
+    }
+
+    // Lyrics List Rendering & Manual Controls
+    function renderLyricsList() {
+      el.lineCountBadge.textContent = `${state.lines.length} แถว`;
+      if (state.lines.length === 0) {
+        el.lyricsTimelineList.innerHTML = `
+          <div class="rounded-xl bg-studio-card/60 border border-dashed border-studio-border p-6 text-center text-xs text-slate-400">
+            ยังไม่มีบรรทัดเนื้อเพลง — เพิ่มข้อความหรือกด AI Auto-Draft Sync
+          </div>`;
+        return;
+      }
+
+      el.lyricsTimelineList.innerHTML = '';
+      state.lines.forEach((line, idx) => {
+        const isSelected = idx === state.selectedLineIndex;
+        const row = document.createElement('div');
+        row.className = `rounded-xl border p-2.5 transition flex flex-col gap-2 ${
+          isSelected
+            ? 'bg-sky-500/10 border-sky-400/60 shadow-sm'
+            : 'bg-studio-card/80 border-studio-border hover:border-slate-600'
+        }`;
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-2';
+
+        const timeBtn = document.createElement('button');
+        timeBtn.type = 'button';
+        timeBtn.className = 'text-xs font-mono px-2 py-0.5 rounded bg-slate-900 hover:bg-sky-500/20 border border-slate-700 text-sky-300 transition';
+        timeBtn.textContent = line.time !== null && line.time !== undefined ? formatTimecode(line.time) : '--:--.--';
+        timeBtn.title = 'คลิกเพื่อเลือกบรรทัดนี้และเลื่อนเสียงไปยังเวลานี้';
+        timeBtn.addEventListener('click', () => {
+          state.selectedLineIndex = idx;
+          if (typeof line.time === 'number') {
+            audioEngine.seek(Math.max(0, line.time - state.globalOffset));
+          }
+          renderLyricsList();
+        });
+
+        const nudgeGroup = document.createElement('div');
+        nudgeGroup.className = 'flex items-center gap-1';
+
+        const minusBtn = document.createElement('button');
+        minusBtn.type = 'button';
+        minusBtn.className = 'px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200';
+        minusBtn.textContent = '-0.1s';
+        minusBtn.addEventListener('click', () => {
+          state.selectedLineIndex = idx;
+          const base = typeof line.time === 'number' ? line.time : audioEngine.getCurrentTime();
+          line.time = Number(Math.max(0, base - 0.1).toFixed(2));
+          renderLyricsList();
+        });
+
+        const stampBtn = document.createElement('button');
+        stampBtn.type = 'button';
+        stampBtn.className = 'px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-semibold text-amber-200';
+        stampBtn.textContent = 'Stamp';
+        stampBtn.title = 'ประทับเวลาปัจจุบันของเพลงลงบรรทัดนี้';
+        stampBtn.addEventListener('click', () => {
+          state.selectedLineIndex = idx;
+          line.time = Number((audioEngine.getCurrentTime() + state.globalOffset).toFixed(2));
+          renderLyricsList();
+          showToast(`ประทับเวลา ${formatTimecode(line.time)} ให้แถวที่ ${idx + 1}`);
+        });
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200';
+        plusBtn.textContent = '+0.1s';
+        plusBtn.addEventListener('click', () => {
+          state.selectedLineIndex = idx;
+          const base = typeof line.time === 'number' ? line.time : audioEngine.getCurrentTime();
+          line.time = Number((base + 0.1).toFixed(2));
+          renderLyricsList();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-[11px] text-rose-300';
+        delBtn.textContent = '×';
+        delBtn.title = 'ลบบรรทัด';
+        delBtn.addEventListener('click', () => {
+          state.lines.splice(idx, 1);
+          if (state.selectedLineIndex >= state.lines.length) {
+            state.selectedLineIndex = Math.max(0, state.lines.length - 1);
+          }
+          renderLyricsList();
+        });
+
+        nudgeGroup.append(minusBtn, stampBtn, plusBtn, delBtn);
+        topBar.append(timeBtn, nudgeGroup);
+
+        const textInput = document.createElement('input');
+        textInput.type = 'text';
+        textInput.value = line.text;
+        textInput.className = 'w-full rounded-lg bg-slate-900/90 border border-slate-700/80 px-2.5 py-1 text-xs text-slate-100 focus:outline-none focus:border-sky-400';
+        textInput.addEventListener('focus', () => {
+          state.selectedLineIndex = idx;
+        });
+        textInput.addEventListener('input', (e) => {
+          line.text = e.target.value;
+        });
+
+        row.append(topBar, textInput);
+        el.lyricsTimelineList.appendChild(row);
+      });
+    }
+
+    // Active Lyric Lookup at Effective Time
+    function getActiveLyricAt(timeSec) {
+      const eff = timeSec + state.globalOffset;
+      const timed = state.lines
+        .map((ln, idx) => ({ ...ln, idx }))
+        .filter((ln) => typeof ln.time === 'number' && !isNaN(ln.time))
+        .sort((a, b) => a.time - b.time);
+
+      if (timed.length === 0) {
+        return { current: null, next: null, progress: 0 };
+      }
+
+      let activeIdx = -1;
+      for (let i = 0; i < timed.length; i++) {
+        if (eff >= timed[i].time) {
+          activeIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      if (activeIdx === -1) {
+        return { current: null, next: timed[0], progress: 0 };
+      }
+
+      const current = timed[activeIdx];
+      const next = timed[activeIdx + 1] || null;
+      const span = next ? Math.max(0.4, next.time - current.time) : 3.2;
+      const progress = Math.max(0, Math.min(1, (eff - current.time) / span));
+
+      return { current, next, progress };
+    }
+
+    // Visual Upload Handling (Image or Video)
+    async function handleVisualUpload(file) {
+      if (!file) return;
+      clearVisualMedia();
+
+      const url = URL.createObjectURL(file);
+      state.visual.url = url;
+      state.visual.name = file.name;
+
+      if (file.type.startsWith('video/')) {
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.preload = 'auto';
+        await new Promise((resolve) => {
+          vid.addEventListener('loadeddata', resolve, { once: true });
+          vid.load();
+          setTimeout(resolve, 600);
+        });
+        if (audioEngine.isPlaying) {
+          vid.play().catch(() => {});
+        }
+        state.visual.type = 'video';
+        state.visual.videoEl = vid;
+      } else {
+        const img = new Image();
+        img.src = url;
+        await new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+        state.visual.type = 'image';
+        state.visual.imageEl = img;
+      }
+
+      el.visualSourceName.textContent = file.name;
+      showToast(`ตั้งค่าพื้นหลัง "${file.name}" เรียบร้อย`);
+    }
+
+    function clearVisualMedia() {
+      if (state.visual.videoEl) {
+        try { state.visual.videoEl.pause(); } catch (e) {}
+      }
+      if (state.visual.url) {
+        URL.revokeObjectURL(state.visual.url);
+      }
+      const themeNames = {
+        'aurora-nebula': 'ธีม Aurora Nebula (Default)',
+        'cyber-wave': 'ธีม Cyber Wave (Default)',
+        'minimal-vinyl': 'ธีม Minimal Vinyl (Default)'
+      };
+      state.visual = {
+        type: 'none',
+        name: themeNames[state.visualTheme] || 'ธีม Aurora Nebula (Default)',
+        url: null,
+        imageEl: null,
+        videoEl: null
+      };
+      el.visualSourceName.textContent = state.visual.name;
+    }
+
+    function syncVisualVideoPlayback(shouldPlay) {
+      if (state.visual.type === 'video' && state.visual.videoEl) {
+        if (shouldPlay) {
+          state.visual.videoEl.play().catch(() => {});
+        } else {
+          state.visual.videoEl.pause();
+        }
+      }
+    }
+
+    // Aspect Ratio & Platform Layout Modes
+    function setRatio(ratio) {
+      state.ratio = ratio;
+      if (ratio === '16:9') {
+        el.mvCanvas.width = 1280;
+        el.mvCanvas.height = 720;
+        el.stageFrame.classList.remove('aspect-[9/16]', 'max-w-[340px]');
+        el.stageFrame.classList.add('aspect-video', 'w-full');
+        el.ratio16x9Btn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border transition bg-sky-500/20 border-sky-400 text-sky-200';
+        el.ratio9x16Btn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border transition bg-studio-card border-studio-border text-slate-300 hover:text-white';
+      } else {
+        el.mvCanvas.width = 720;
+        el.mvCanvas.height = 1280;
+        el.stageFrame.classList.remove('aspect-video');
+        el.stageFrame.classList.add('aspect-[9/16]', 'max-w-[340px]');
+        el.ratio9x16Btn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border transition bg-purple-500/20 border-purple-400 text-purple-200';
+        el.ratio16x9Btn.className = 'py-2 px-3 rounded-xl text-xs font-semibold border transition bg-studio-card border-studio-border text-slate-300 hover:text-white';
+      }
+      updateExportPresetLabels();
+    }
+    function renderMvFrame(timeSec, targetCtx = ctx, targetCanvas = el.mvCanvas, deterministic = false) {
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      const metrics = audioEngine.getAudioMetrics(timeSec, deterministic);
+      const beatPush = metrics.bass * state.beatReactivity;
+      const kenBurnsScale = 1.03 + beatPush * 0.08 + ((timeSec * 0.015) % 0.06);
+
+      targetCtx.clearRect(0, 0, w, h);
+
+      // 1. Background Layer (Uploaded Video/Image or Built-in Procedural Visualizer Themes)
+      if (state.visual.type === 'video' && state.visual.videoEl && state.visual.videoEl.readyState >= 2) {
+        const scaleCover = Math.max(w / state.visual.videoEl.videoWidth, h / state.visual.videoEl.videoHeight) * kenBurnsScale;
+        const drawW = state.visual.videoEl.videoWidth * scaleCover;
+        const drawH = state.visual.videoEl.videoHeight * scaleCover;
+        targetCtx.drawImage(state.visual.videoEl, (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
+      } else if (state.visual.type === 'image' && state.visual.imageEl && state.visual.imageEl.complete) {
+        const scaleCover = Math.max(w / state.visual.imageEl.naturalWidth, h / state.visual.imageEl.naturalHeight) * kenBurnsScale;
+        const drawW = state.visual.imageEl.naturalWidth * scaleCover;
+        const drawH = state.visual.imageEl.naturalHeight * scaleCover;
+        targetCtx.drawImage(state.visual.imageEl, (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
+      } else if (state.visualTheme === 'cyber-wave') {
+        // Cyber Wave Theme
+        const bgGrad = targetCtx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#070514');
+        bgGrad.addColorStop(0.55, '#160b2e');
+        bgGrad.addColorStop(1, '#090d1a');
+        targetCtx.fillStyle = bgGrad;
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Perspective horizon grid
+        targetCtx.save();
+        targetCtx.strokeStyle = `rgba(168, 85, 247, ${0.16 + beatPush * 0.25})`;
+        targetCtx.lineWidth = Math.max(1, w * 0.0015);
+        const horizonY = h * 0.68;
+        for (let g = -6; g <= 6; g++) {
+          targetCtx.beginPath();
+          targetCtx.moveTo(w * 0.5 + g * (w * 0.04), horizonY);
+          targetCtx.lineTo(w * 0.5 + g * (w * 0.18), h);
+          targetCtx.stroke();
+        }
+        for (let r = 1; r <= 5; r++) {
+          const yPos = horizonY + Math.pow(r / 5, 1.5) * (h - horizonY);
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, yPos);
+          targetCtx.lineTo(w, yPos);
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+      } else if (state.visualTheme === 'minimal-vinyl') {
+        // Minimal Vinyl Theme
+        const bgGrad = targetCtx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        bgGrad.addColorStop(0, '#1c1917');
+        bgGrad.addColorStop(1, '#09090b');
+        targetCtx.fillStyle = bgGrad;
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Rotating Vinyl Disc behind lyrics
+        const discRadius = Math.min(w, h) * (0.24 + beatPush * 0.025);
+        targetCtx.save();
+        targetCtx.translate(w * 0.5, h * 0.45);
+        targetCtx.rotate(timeSec * 0.9);
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, discRadius, 0, Math.PI * 2);
+        targetCtx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        targetCtx.fill();
+        targetCtx.lineWidth = Math.max(2, w * 0.003);
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        targetCtx.stroke();
+
+        // Vinyl grooves
+        for (let gr = 0.45; gr <= 0.88; gr += 0.14) {
+          targetCtx.beginPath();
+          targetCtx.arc(0, 0, discRadius * gr, 0, Math.PI * 2);
+          targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+          targetCtx.stroke();
+        }
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, discRadius * 0.24, 0, Math.PI * 2);
+        targetCtx.fillStyle = state.accentColor;
+        targetCtx.fill();
+        targetCtx.restore();
+      } else {
+        // Aurora Nebula Theme (Default)
+        const bgGrad = targetCtx.createRadialGradient(
+          w * 0.5,
+          h * 0.42,
+          Math.min(w, h) * (0.08 + beatPush * 0.08),
+          w * 0.5,
+          h * 0.5,
+          Math.max(w, h) * 0.8
+        );
+        bgGrad.addColorStop(0, '#1e293b');
+        bgGrad.addColorStop(0.55, '#111827');
+        bgGrad.addColorStop(1, '#05070d');
+        targetCtx.fillStyle = bgGrad;
+        targetCtx.fillRect(0, 0, w, h);
+
+        const shiftX = Math.sin(timeSec * 0.7) * (w * 0.12);
+        const orbGrad = targetCtx.createRadialGradient(
+          w * 0.5 + shiftX,
+          h * 0.42,
+          10,
+          w * 0.5,
+          h * 0.45,
+          Math.min(w, h) * (0.38 + beatPush * 0.16)
+        );
+        orbGrad.addColorStop(0, `rgba(56, 189, 248, ${0.16 + beatPush * 0.2})`);
+        orbGrad.addColorStop(0.55, `rgba(168, 85, 247, ${0.1 + metrics.mid * 0.14})`);
+        orbGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        targetCtx.fillStyle = orbGrad;
+        targetCtx.fillRect(0, 0, w, h);
+      }
+
+      // 2. Dim / Overlay Layer
+      targetCtx.fillStyle = `rgba(6, 9, 17, ${state.dimAmount})`;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // 2.5 Song Title & Artist Metadata Badge (Top-Left)
+      if (state.songTitle || state.songArtist) {
+        targetCtx.save();
+        const padX = w * 0.045;
+        const padY = h * 0.055;
+        const titleSize = Math.max(16, Math.round(Math.min(w, h) * 0.028));
+        const artistSize = Math.max(12, Math.round(titleSize * 0.75));
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'top';
+        if (state.songTitle) {
+          targetCtx.font = `700 ${titleSize}px "Noto Sans Thai", "Inter", sans-serif`;
+          targetCtx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+          targetCtx.fillText(state.songTitle, padX, padY);
+        }
+        if (state.songArtist) {
+          targetCtx.font = `500 ${artistSize}px "Noto Sans Thai", "Inter", sans-serif`;
+          targetCtx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+          targetCtx.fillText(state.songArtist, padX, padY + (state.songTitle ? titleSize * 1.25 : 0));
+        }
+        targetCtx.restore();
+      }
+
+      // 3. Audio Spectrum Visualizer Bars
+      const barCount = state.ratio === '16:9' ? 48 : 32;
+      const spectrumWidth = w * 0.76;
+      const barStep = spectrumWidth / barCount;
+      const barW = Math.max(3, barStep * 0.62);
+      const startX = (w - spectrumWidth) / 2;
+      const baseY = h * (state.ratio === '16:9' ? 0.86 : 0.82);
+      const maxBarH = h * (state.ratio === '16:9' ? 0.14 : 0.11);
+
+      for (let i = 0; i < barCount; i++) {
+        const binVal = (metrics.bins[i] || 0) / 255;
+        const barH = Math.max(4, binVal * maxBarH * (0.65 + state.beatReactivity * 0.5));
+        const x = startX + i * barStep + (barStep - barW) / 2;
+        const hueMix = i / barCount;
+        targetCtx.fillStyle = hueMix < 0.5
+          ? `rgba(56, 189, 248, ${0.35 + binVal * 0.65})`
+          : `rgba(192, 132, 252, ${0.35 + binVal * 0.65})`;
+        targetCtx.beginPath();
+        targetCtx.roundRect(x, baseY - barH, barW, barH, 4);
+        targetCtx.fill();
+      }
+
+      // 4. Lyric Typography & Animation Styles
+      const { current, next, progress } = getActiveLyricAt(timeSec);
+      const baseFontPx = Math.round(Math.min(w, h) * (state.ratio === '16:9' ? 0.068 : 0.052) * state.fontScale);
+      const maxTextWidth = w * 0.84;
+
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+
+      if (current) {
+        let scale = 1;
+        let yOffset = 0;
+        let alpha = 1;
+
+        if (state.animStyle === 'karaoke-glow') {
+          scale = 1 + beatPush * 0.06 + Math.sin(Math.min(1, progress * 3) * Math.PI) * 0.03;
+          yOffset = (1 - Math.min(1, progress * 4)) * -8;
+        } else if (state.animStyle === 'slide-up') {
+          const enter = Math.min(1, progress * 3.5);
+          yOffset = (1 - enter) * (h * 0.05);
+          alpha = Math.min(1, enter * 1.4);
+        } else if (state.animStyle === 'beat-pulse') {
+          scale = 1 + beatPush * 0.14;
+        } else if (state.animStyle === 'type-focus') {
+          scale = 1.02;
+        }
+
+        targetCtx.save();
+        targetCtx.globalAlpha = Math.max(0.1, Math.min(1, alpha));
+        targetCtx.translate(w / 2, h * 0.45 + yOffset);
+        targetCtx.scale(scale, scale);
+
+        targetCtx.font = `700 ${baseFontPx}px "Noto Sans Thai", "Inter", sans-serif`;
+        targetCtx.shadowColor =
+          state.animStyle === 'karaoke-glow' || state.animStyle === 'type-focus'
+            ? state.accentColor
+            : 'rgba(0, 0, 0, 0.85)';
+        targetCtx.shadowBlur = state.animStyle === 'karaoke-glow' || state.animStyle === 'type-focus' ? 26 : 12;
+        targetCtx.shadowOffsetY = 4;
+
+        const wrapped = wrapTextLines(targetCtx, current.text, maxTextWidth);
+        const lineHeight = baseFontPx * 1.28;
+        const startY = -((wrapped.length - 1) * lineHeight) / 2;
+
+        wrapped.forEach((txt, lineIdx) => {
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.fillText(txt, 0, startY + lineIdx * lineHeight, maxTextWidth);
+        });
+
+        targetCtx.restore();
+      } else {
+        targetCtx.save();
+        targetCtx.font = `600 ${Math.round(baseFontPx * 0.72)}px "Noto Sans Thai", "Inter", sans-serif`;
+        targetCtx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+        targetCtx.fillText(
+          state.lines.length > 0 ? 'รอจังหวะเนื้อเพลง...' : 'พร้อมสร้าง Lyric MV',
+          w / 2,
+          h * 0.45,
+          maxTextWidth
+        );
+        targetCtx.restore();
+      }
+
+      // Next line preview
+      if (next) {
+        const nextFontPx = Math.max(16, Math.round(baseFontPx * 0.56));
+        targetCtx.save();
+        targetCtx.font = `500 ${nextFontPx}px "Noto Sans Thai", "Inter", sans-serif`;
+        targetCtx.fillStyle = 'rgba(203, 213, 225, 0.52)';
+        targetCtx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        targetCtx.shadowBlur = 8;
+        targetCtx.fillText(next.text, w / 2, h * (state.ratio === '16:9' ? 0.63 : 0.58), maxTextWidth);
+        targetCtx.restore();
+      }
+    }
+    // Client-Side .MP4 Export Engine (WebCodecs H.264/AAC + ESM mp4-muxer with automatic MediaRecorder fallback)
+    let cachedMp4Muxer = null;
+    async function loadMp4Muxer() {
+      if (cachedMp4Muxer) return cachedMp4Muxer;
+      try {
+        cachedMp4Muxer = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm');
+        return cachedMp4Muxer;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function detectExportCapability() {
+      const spec = getExportSpec();
+      const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof AudioEncoder !== 'undefined';
+      if (hasWebCodecs) {
+        try {
+          const vSupport = await VideoEncoder.isConfigSupported({
+            codec: 'avc1.420028',
+            width: spec.width,
+            height: spec.height,
+            bitrate: spec.width >= 1920 || spec.height >= 1920 ? 8_000_000 : 4_500_000,
+            framerate: 30
+          });
+          const aSupport = await AudioEncoder.isConfigSupported({
+            codec: 'mp4a.40.2',
+            sampleRate: 48000,
+            numberOfChannels: 2,
+            bitrate: 192_000
+          });
+          if (vSupport.supported && aSupport.supported) {
+            el.codecEngineBadge.textContent = 'WebCodecs H.264 + AAC (.mp4)';
+            return;
+          }
+        } catch (e) {}
+      }
+      el.codecEngineBadge.textContent = 'Browser MediaRecorder Fallback';
+    }
+
+    function openExportModal() {
+      updateExportPresetLabels();
+      detectExportCapability();
+      el.exportModalOverlay.classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      if (state.exporting.active) {
+        showToast('กำลังเรนเดอร์วิดีโออยู่ กรุณารอสักครู่หรือกดยกเลิกก่อนปิดหน้าต่าง', true);
+        return;
+      }
+      el.exportModalOverlay.classList.add('hidden');
+    }
+
+    function setExportRangeMode(mode) {
+      state.exportRangeMode = mode;
+      const totalDur = Math.max(2, audioEngine.duration || 24);
+      const btns = [
+        [el.rangeFullBtn, 'full'],
+        [el.rangeTest15Btn, 'test15'],
+        [el.rangeCustomBtn, 'custom']
+      ];
+      for (const [b, m] of btns) {
+        b.className =
+          m === mode
+            ? 'px-2.5 py-1 rounded-lg font-semibold bg-emerald-500 text-slate-950 transition'
+            : 'px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition';
+      }
+      if (mode === 'full') {
+        el.exportStartInput.value = 0;
+        el.exportEndInput.value = 0;
+      } else if (mode === 'test15') {
+        el.exportStartInput.value = 0;
+        el.exportEndInput.value = Math.min(15, Number(totalDur.toFixed(1)));
+      }
+    }
+
+    async function startVideoExport() {
+      if (state.exporting.active) return;
+
+      audioEngine.ensureContext();
+      const spec = getExportSpec();
+      const totalDur = Math.max(2, audioEngine.duration || 24);
+      const startSec = Math.max(0, Math.min(totalDur - 0.5, Number(el.exportStartInput.value) || 0));
+      const rawEnd = Number(el.exportEndInput.value) || 0;
+      const endSec = rawEnd > startSec ? Math.min(totalDur, rawEnd) : totalDur;
+      const exportDur = Math.max(0.5, endSec - startSec);
+      const totalFrames = Math.ceil(exportDur * spec.fps);
+
+      // Prepare offscreen high-resolution canvas matching exact 1920x1080 or 1280x720 (or 9:16 equivalent)
+      const renderCanvas = document.createElement('canvas');
+      renderCanvas.width = spec.width;
+      renderCanvas.height = spec.height;
+      const renderCtx = renderCanvas.getContext('2d');
+
+      state.exporting = { active: true, cancelled: false, recorder: null };
+      el.startExportBtn.disabled = true;
+      el.cancelExportBtn.disabled = false;
+      el.downloadResultBox.classList.add('hidden');
+      el.exportProgressBar.style.width = '3%';
+      el.exportFrameCounter.textContent = `0 / ${totalFrames} frames`;
+
+      // Try Deterministic Frame-by-Frame WebCodecs H.264 + AAC + mp4-muxer first when decodedBuffer is ready
+      const muxerMod = await loadMp4Muxer();
+      const canUseWebCodecs =
+        muxerMod &&
+        audioEngine.decodedBuffer &&
+        typeof VideoEncoder !== 'undefined' &&
+        typeof AudioEncoder !== 'undefined';
+
+      if (canUseWebCodecs) {
+        try {
+          const sampleRate = audioEngine.decodedBuffer.sampleRate;
+          const channels = Math.min(2, audioEngine.decodedBuffer.numberOfChannels);
+          const videoBitrate = spec.width >= 1920 || spec.height >= 1920 ? 8_000_000 : 4_500_000;
+
+          const videoConfig = {
+            codec: 'avc1.420028',
+            width: spec.width,
+            height: spec.height,
+            bitrate: videoBitrate,
+            framerate: spec.fps
+          };
+          const audioConfig = {
+            codec: 'mp4a.40.2',
+            sampleRate,
+            numberOfChannels: channels,
+            bitrate: 192_000
+          };
+
+          const vSup = await VideoEncoder.isConfigSupported(videoConfig);
+          const aSup = await AudioEncoder.isConfigSupported(audioConfig);
+
+          if (vSup.supported && aSup.supported) {
+            el.exportStatusText.textContent = `กำลังเรนเดอร์ .MP4 (${spec.label}) — กรุณาเปิดแท็บนี้ค้างไว้`;
+
+            const muxer = new muxerMod.Muxer({
+              target: new muxerMod.ArrayBufferTarget(),
+              video: {
+                codec: 'avc',
+                width: spec.width,
+                height: spec.height
+              },
+              audio: {
+                codec: 'aac',
+                sampleRate,
+                numberOfChannels: channels
+              },
+              fastStart: 'in-memory'
+            });
+
+            const videoEncoder = new VideoEncoder({
+              output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+              error: (err) => { throw err; }
+            });
+            const audioEncoder = new AudioEncoder({
+              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+              error: (err) => { throw err; }
+            });
+
+            videoEncoder.configure(videoConfig);
+            audioEncoder.configure(audioConfig);
+
+            // 1. Encode PCM Audio slice [startSec, endSec]
+            const blockSize = 1024;
+            const startSample = Math.floor(startSec * sampleRate);
+            const endSample = Math.floor(endSec * sampleRate);
+
+            for (let cursor = startSample; cursor < endSample; cursor += blockSize) {
+              if (state.exporting.cancelled) throw new DOMException('Cancelled', 'AbortError');
+              const framesInBlock = Math.min(blockSize, endSample - cursor);
+              const planar = new Float32Array(framesInBlock * channels);
+
+              for (let ch = 0; ch < channels; ch++) {
+                const chData = audioEngine.decodedBuffer.getChannelData(ch);
+                for (let i = 0; i < framesInBlock; i++) {
+                  planar[ch * framesInBlock + i] = chData[cursor + i] || 0;
+                }
+              }
+
+              const relTimeUs = Math.round(((cursor - startSample) / sampleRate) * 1_000_000);
+              const audioData = new AudioData({
+                format: 'f32-planar',
+                sampleRate,
+                numberOfFrames: framesInBlock,
+                numberOfChannels: channels,
+                timestamp: relTimeUs,
+                data: planar
+              });
+              audioEncoder.encode(audioData);
+              audioData.close();
+            }
+
+            // 2. Render & Encode Video Frame-by-Frame at exact 30fps timestamps
+            const frameDurationUs = Math.round(1_000_000 / spec.fps);
+            for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
+              if (state.exporting.cancelled) throw new DOMException('Cancelled', 'AbortError');
+
+              const relTimeSec = frameIdx / spec.fps;
+              const songTimeSec = startSec + relTimeSec;
+
+              // Sync background video element if uploaded
+              if (state.visual.type === 'video' && state.visual.videoEl && isFinite(state.visual.videoEl.duration) && state.visual.videoEl.duration > 0) {
+                try {
+                  state.visual.videoEl.currentTime = songTimeSec % state.visual.videoEl.duration;
+                } catch (e) {}
+              }
+
+              renderMvFrame(songTimeSec, renderCtx, renderCanvas, true);
+
+              const videoFrame = new VideoFrame(renderCanvas, {
+                timestamp: Math.round(relTimeSec * 1_000_000),
+                duration: frameDurationUs
+              });
+              videoEncoder.encode(videoFrame, { keyFrame: frameIdx % 60 === 0 });
+              videoFrame.close();
+
+              if (frameIdx % 6 === 0 || frameIdx === totalFrames - 1) {
+                const pct = Math.min(99, Math.round(((frameIdx + 1) / totalFrames) * 100));
+                el.exportProgressBar.style.width = `${Math.max(4, pct)}%`;
+                el.exportFrameCounter.textContent = `${frameIdx + 1} / ${totalFrames} frames`;
+                el.exportStatusText.textContent = `กำลังเข้ารหัส .MP4 (${pct}%) — กรุณาเปิดแท็บนี้ค้างไว้`;
+                await new Promise((r) => setTimeout(r, 0));
+              }
+            }
+
+            await videoEncoder.flush();
+            await audioEncoder.flush();
+            videoEncoder.close();
+            audioEncoder.close();
+            muxer.finalize();
+
+            const mp4Blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+            const filename = `lyric-mv-${spec.width}x${spec.height}-30fps.mp4`;
+            finishExportSuccess(mp4Blob, filename, totalFrames);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            finishExportCancelled();
+            return;
+          }
+          // Fall through cleanly to MediaRecorder fallback if WebCodecs fails on this device
+        }
+      }
+
+      // Fallback: Real-time MediaRecorder capturing high-res Canvas + Mixed AudioContext stream
+      if (typeof MediaRecorder === 'undefined') {
+        finishExportCancelled('เบราว์เซอร์นี้ไม่รองรับการส่งออกวิดีโอ');
+        return;
+      }
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const canvasStream = renderCanvas.captureStream(spec.fps);
+      const tracks = [...canvasStream.getVideoTracks()];
+      if (audioEngine.destStream && audioEngine.destStream.stream.getAudioTracks().length > 0) {
+        tracks.push(...audioEngine.destStream.stream.getAudioTracks());
+      }
+      const mixStream = new MediaStream(tracks);
+
+      let recorder;
+      try {
+        recorder = chosenMime
+          ? new MediaRecorder(mixStream, {
+              mimeType: chosenMime,
+              videoBitsPerSecond: spec.width >= 1920 || spec.height >= 1920 ? 8_000_000 : 4_500_000
+            })
+          : new MediaRecorder(mixStream);
+      } catch (e) {
+        finishExportCancelled('ไม่สามารถเริ่มต้นตัวบันทึกวิดีโอได้');
+        return;
+      }
+
+      const chunks = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+      state.exporting.recorder = recorder;
+
+      audioEngine.seek(startSec);
+      audioEngine.play();
+      recorder.start(250);
+
+      let renderTimer = null;
+      const drawLoop = () => {
+        if (!state.exporting.active) return;
+        const cur = audioEngine.getCurrentTime();
+        renderMvFrame(cur, renderCtx, renderCanvas, false);
+        renderTimer = requestAnimationFrame(drawLoop);
+      };
+      renderTimer = requestAnimationFrame(drawLoop);
+
+      const startPerf = performance.now();
+      await new Promise((resolve) => {
+        recorder.onstop = resolve;
+        const monitor = setInterval(() => {
+          const cur = audioEngine.getCurrentTime();
+          const elapsed = (performance.now() - startPerf) / 1000;
+          const pct = Math.min(99, Math.round(((cur - startSec) / exportDur) * 100));
+          const estFrame = Math.min(totalFrames, Math.round(pct * 0.01 * totalFrames));
+          el.exportProgressBar.style.width = `${Math.max(4, pct)}%`;
+          el.exportFrameCounter.textContent = `${estFrame} / ${totalFrames} frames`;
+          el.exportStatusText.textContent = `กำลังบันทึกวิดีโอ ${Math.max(0, pct)}% — กรุณาเปิดแท็บนี้ค้างไว้`;
+
+          if (state.exporting.cancelled || cur >= endSec - 0.05 || elapsed >= exportDur + 2.5) {
+            clearInterval(monitor);
+            cancelAnimationFrame(renderTimer);
+            audioEngine.pause();
+            if (recorder.state !== 'inactive') recorder.stop();
+          }
+        }, 100);
+      });
+
+      if (state.exporting.cancelled || chunks.length === 0) {
+        finishExportCancelled();
+        return;
+      }
+
+      const finalType = chosenMime || 'video/mp4';
+      const ext = finalType.includes('webm') ? 'webm' : 'mp4';
+      const blob = new Blob(chunks, { type: finalType });
+      const filename = `lyric-mv-${spec.width}x${spec.height}-30fps.${ext}`;
+      finishExportSuccess(blob, filename, totalFrames);
+    }
+
+    function finishExportSuccess(blob, filename, totalFrames) {
+      state.exporting = { active: false, cancelled: false, recorder: null };
+      el.startExportBtn.disabled = false;
+      el.cancelExportBtn.disabled = true;
+      el.exportProgressBar.style.width = '100%';
+      el.exportFrameCounter.textContent = `${totalFrames} / ${totalFrames} frames`;
+      el.exportStatusText.textContent = `เสร็จสมบูรณ์! ขนาดไฟล์ ${(blob.size / (1024 * 1024)).toFixed(2)} MB`;
+
+      const url = URL.createObjectURL(blob);
+      el.downloadVideoLink.href = url;
+      el.downloadVideoLink.download = filename;
+      el.downloadFileLabel.textContent = `${filename} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
+      el.renderedPreviewVideo.src = url;
+      el.downloadResultBox.classList.remove('hidden');
+      showToast(`สร้างไฟล์ ${filename} สำเร็จแล้ว พร้อมดาวน์โหลด!`);
+    }
+
+    function finishExportCancelled(reason = 'ยกเลิกการส่งออกวิดีโอแล้ว') {
+      state.exporting = { active: false, cancelled: false, recorder: null };
+      el.startExportBtn.disabled = false;
+      el.cancelExportBtn.disabled = true;
+      el.exportProgressBar.style.width = '0%';
+      el.exportStatusText.textContent = reason;
+      showToast(reason, true);
+    }
+
+    function setPlatformMode(mode) {
+      state.platformMode = mode;
+      const buttons = [
+        [el.platformAutoBtn, 'auto'],
+        [el.platformDesktopBtn, 'desktop'],
+        [el.platformMobileBtn, 'mobile']
+      ];
+      for (const [btn, m] of buttons) {
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-lg font-medium transition bg-sky-500 text-slate-950';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-300 hover:text-white transition';
+        }
+      }
+
+      el.workspaceContainer.classList.remove('grid-cols-1', 'lg:grid-cols-12', 'max-w-md');
+      el.leftColumn.classList.remove('lg:col-span-4');
+      el.centerColumn.classList.remove('lg:col-span-4');
+      el.rightColumn.classList.remove('lg:col-span-4');
+
+      if (mode === 'mobile') {
+        el.workspaceContainer.classList.add('grid-cols-1', 'max-w-md');
+      } else {
+        el.workspaceContainer.classList.add('grid-cols-1', 'lg:grid-cols-12');
+        el.leftColumn.classList.add('lg:col-span-4');
+        el.centerColumn.classList.add('lg:col-span-4');
+        el.rightColumn.classList.add('lg:col-span-4');
+      }
+    }
+
+    function wrapTextLines(context, text, maxWidth) {
+      const words = text.split(' ');
+      if (words.length <= 1) return [text];
+      const result = [];
+      let currentLine = words[0];
+
+      for (let i = 1; i < words.length; i++) {
+        const testLine = currentLine + ' ' + words[i];
+        if (context.measureText(testLine).width <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          result.push(currentLine);
+          currentLine = words[i];
+        }
+      }
+      result.push(currentLine);
+      return result.slice(0, 2);
+    }
+
+    // Export .lrc & Project .json
+    function buildLrcString() {
+      return state.lines
+        .filter((ln) => typeof ln.time === 'number' && !isNaN(ln.time))
+        .sort((a, b) => a.time - b.time)
+        .map((ln) => {
+          const t = Math.max(0, ln.time + state.globalOffset);
+          const mins = Math.floor(t / 60);
+          const secs = t % 60;
+          return `[${String(mins).padStart(2, '0')}:${secs.toFixed(2).padStart(5, '0')}] ${ln.text}`;
+        })
+        .join('\n');
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function saveProjectJson() {
+      const payload = {
+        app: 'Make a Lyric MV from Your Song',
+        version: 2,
+        ratio: state.ratio,
+        exportQuality: state.exportQuality,
+        globalOffset: state.globalOffset,
+        dimAmount: state.dimAmount,
+        beatReactivity: state.beatReactivity,
+        visualTheme: state.visualTheme,
+        accentColor: state.accentColor,
+        songTitle: state.songTitle,
+        songArtist: state.songArtist,
+        animStyle: state.animStyle,
+        fontScale: state.fontScale,
+        audioSourceName: state.audio.sourceName,
+        visualName: state.visual.name,
+        lines: state.lines
+      };
+      triggerDownload('project.lyricmv.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('บันทึกไฟล์โปรเจกต์ project.lyricmv.json แล้ว');
+    }
+
+    async function loadProjectJson(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data.ratio === '9:16' || data.ratio === '16:9') {
+          setRatio(data.ratio);
+        }
+        if (data.exportQuality === '720p' || data.exportQuality === '1080p') {
+          state.exportQuality = data.exportQuality;
+          updateExportPresetLabels();
+        }
+        state.globalOffset = Number(data.globalOffset) || 0;
+        state.dimAmount = typeof data.dimAmount === 'number' ? data.dimAmount : 0.40;
+        state.beatReactivity = typeof data.beatReactivity === 'number' ? data.beatReactivity : 0.65;
+        state.visualTheme = data.visualTheme || 'aurora-nebula';
+        state.accentColor = data.accentColor || '#38bdf8';
+        state.songTitle = data.songTitle || '';
+        state.songArtist = data.songArtist || '';
+        state.animStyle = data.animStyle || 'karaoke-glow';
+        state.fontScale = typeof data.fontScale === 'number' ? data.fontScale : 1.0;
+        state.lines = Array.isArray(data.lines)
+          ? data.lines.map((ln) => ({
+              id: ln.id || uid(),
+              time: typeof ln.time === 'number' ? ln.time : null,
+              text: String(ln.text || '')
+            }))
+          : [];
+        state.selectedLineIndex = 0;
+
+        // Sync UI controls
+        el.dimSlider.value = Math.round(state.dimAmount * 100);
+        el.dimValue.textContent = `${el.dimSlider.value}%`;
+        el.beatSlider.value = Math.round(state.beatReactivity * 100);
+        el.beatValue.textContent = `${el.beatSlider.value}%`;
+        el.visualThemeSelect.value = state.visualTheme;
+        el.accentColorInput.value = state.accentColor;
+        el.accentColorHex.textContent = state.accentColor.toUpperCase();
+        el.songTitleInput.value = state.songTitle;
+        el.songArtistInput.value = state.songArtist;
+        el.animStyleSelect.value = state.animStyle;
+        el.fontSizeSlider.value = Math.round(state.fontScale * 100);
+        el.fontSizeValue.textContent = `${el.fontSizeSlider.value}%`;
+        el.rawLyricsTextarea.value = state.lines.map((l) => l.text).join('\n');
+
+        updateOffsetUI();
+        renderLyricsList();
+        showToast(`โหลดโปรเจกต์ "${file.name}" สำเร็จ`);
+      } catch (err) {
+        showToast('ไฟล์โปรเจกต์ .json ไม่ถูกต้อง', true);
+      }
+    }
+
+    // UI Sync Helpers
+    function updatePlayButtonUI() {
+      el.playPauseLabel.textContent = audioEngine.isPlaying ? 'พักเพลง (Pause)' : 'เล่นเพลง (Play)';
+    }
+
+    function syncAudioMetaUI() {
+      el.audioSourceName.textContent = state.audio.sourceName;
+      el.seekSlider.max = Math.max(1, audioEngine.duration);
+      el.audioDurationLabel.textContent = `${formatSimpleClock(audioEngine.getCurrentTime())} / ${formatSimpleClock(audioEngine.duration)}`;
+    }
+
+    function updateOffsetUI() {
+      const sign = state.globalOffset > 0 ? '+' : '';
+      el.globalOffsetLabel.textContent = `${sign}${state.globalOffset.toFixed(1)}s`;
+    }
+
+    // Event Bindings
+    el.platformAutoBtn.addEventListener('click', () => setPlatformMode('auto'));
+    el.platformDesktopBtn.addEventListener('click', () => setPlatformMode('desktop'));
+    el.platformMobileBtn.addEventListener('click', () => setPlatformMode('mobile'));
+
+    el.ratio16x9Btn.addEventListener('click', () => setRatio('16:9'));
+    el.ratio9x16Btn.addEventListener('click', () => setRatio('9:16'));
+
+    el.audioFileInput.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) await audioEngine.loadUploadedFile(f);
+    });
+
+    el.genDemoAudioBtn.addEventListener('click', () => {
+      audioEngine.loadDemoTrack();
+    });
+
+    el.playPauseBtn.addEventListener('click', () => {
+      if (audioEngine.isPlaying) {
+        audioEngine.pause();
+      } else {
+        audioEngine.play();
+      }
+    });
+
+    el.stopBtn.addEventListener('click', () => {
+      audioEngine.stop();
+    });
+
+    el.seekSlider.addEventListener('input', (e) => {
+      audioEngine.seek(Number(e.target.value));
+    });
+
+    el.tapStampBtn.addEventListener('click', () => {
+      if (state.lines.length === 0) {
+        showToast('ยังไม่มีบรรทัดเนื้อเพลงให้ประทับเวลา', true);
+        return;
+      }
+      const idx = Math.max(0, Math.min(state.lines.length - 1, state.selectedLineIndex));
+      const stamped = Number((audioEngine.getCurrentTime() + state.globalOffset).toFixed(2));
+      state.lines[idx].time = stamped;
+      state.selectedLineIndex = Math.min(state.lines.length - 1, idx + 1);
+      renderLyricsList();
+      showToast(`ประทับเวลา ${formatTimecode(stamped)} ที่แถว ${idx + 1}`);
+    });
+
+    el.visualFileInput.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) await handleVisualUpload(f);
+    });
+
+    el.visualThemeSelect.addEventListener('change', (e) => {
+      state.visualTheme = e.target.value;
+      if (state.visual.type === 'none') {
+        clearVisualMedia();
+      }
+    });
+
+    el.accentColorInput.addEventListener('input', (e) => {
+      state.accentColor = e.target.value;
+      el.accentColorHex.textContent = state.accentColor.toUpperCase();
+    });
+
+    el.songTitleInput.addEventListener('input', (e) => {
+      state.songTitle = e.target.value;
+    });
+
+    el.songArtistInput.addEventListener('input', (e) => {
+      state.songArtist = e.target.value;
+    });
+
+    el.clearVisualBtn.addEventListener('click', () => {
+      clearVisualMedia();
+      showToast('กลับไปใช้ธีมวิชวลไลเซอร์เริ่มต้น');
+    });
+
+    el.dimSlider.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.dimAmount = val / 100;
+      el.dimValue.textContent = `${val}%`;
+    });
+
+    el.beatSlider.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.beatReactivity = val / 100;
+      el.beatValue.textContent = `${val}%`;
+    });
+
+    el.animStyleSelect.addEventListener('change', (e) => {
+      state.animStyle = e.target.value;
+    });
+
+    el.fontSizeSlider.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      state.fontScale = val / 100;
+      el.fontSizeValue.textContent = `${val}%`;
+    });
+
+    el.offsetMinusBtn.addEventListener('click', () => {
+      state.globalOffset = Number((state.globalOffset - 0.2).toFixed(1));
+      updateOffsetUI();
+    });
+
+    el.offsetPlusBtn.addEventListener('click', () => {
+      state.globalOffset = Number((state.globalOffset + 0.2).toFixed(1));
+      updateOffsetUI();
+    });
+
+    el.offsetResetBtn.addEventListener('click', () => {
+      state.globalOffset = 0;
+      updateOffsetUI();
+    });
+
+    el.lyricsFileInput.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      el.rawLyricsTextarea.value = txt;
+      state.lines = parseLyricsInput(txt);
+      state.selectedLineIndex = 0;
+      renderLyricsList();
+      showToast(`นำเข้าเนื้อเพลงจาก "${f.name}" (${state.lines.length} แถว)`);
+    });
+
+    el.applyRawLyricsBtn.addEventListener('click', () => {
+      const parsed = parseLyricsInput(el.rawLyricsTextarea.value);
+      if (parsed.length === 0) {
+        showToast('ไม่พบข้อความเนื้อเพลงในกล่องข้อความ', true);
+        return;
+      }
+      state.lines = parsed;
+      state.selectedLineIndex = 0;
+      renderLyricsList();
+      showToast(`อัปเดต ${state.lines.length} บรรทัดแล้ว`);
+    });
+
+    el.aiAutoSyncBtn.addEventListener('click', () => {
+      runAiAutoDraftSync();
+    });
+
+    el.addLineBtn.addEventListener('click', () => {
+      const txt = el.newLineTextInput.value.trim();
+      if (!txt) return;
+      const t = Number((audioEngine.getCurrentTime() + state.globalOffset).toFixed(2));
+      state.lines.push({ id: uid(), time: t, text: txt });
+      state.selectedLineIndex = state.lines.length - 1;
+      el.newLineTextInput.value = '';
+      renderLyricsList();
+      showToast(`เพิ่มบรรทัดใหม่ที่เวลา ${formatTimecode(t)}`);
+    });
+
+    el.saveProjectBtn.addEventListener('click', saveProjectJson);
+    el.loadProjectInput.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) await loadProjectJson(f);
+    });
+
+    el.exportLrcBtn.addEventListener('click', () => {
+      if (state.lines.length === 0) {
+        showToast('ยังไม่มีเนื้อเพลงสำหรับส่งออก .lrc', true);
+        return;
+      }
+      triggerDownload('synced-lyrics.lrc', buildLrcString(), 'text/plain;charset=utf-8');
+      showToast('ส่งออกไฟล์ synced-lyrics.lrc แล้ว');
+    });
+
+    el.openExportModalBtn.addEventListener('click', openExportModal);
+    el.openExportCardBtn.addEventListener('click', openExportModal);
+    el.closeExportModalBtn.addEventListener('click', closeExportModal);
+    el.exportModalOverlay.addEventListener('click', (e) => {
+      if (e.target === el.exportModalOverlay) closeExportModal();
+    });
+
+    el.preset1080Btn.addEventListener('click', () => {
+      state.exportQuality = '1080p';
+      updateExportPresetLabels();
+    });
+    el.preset720Btn.addEventListener('click', () => {
+      state.exportQuality = '720p';
+      updateExportPresetLabels();
+    });
+
+    el.rangeFullBtn.addEventListener('click', () => setExportRangeMode('full'));
+    el.rangeTest15Btn.addEventListener('click', () => setExportRangeMode('test15'));
+    el.rangeCustomBtn.addEventListener('click', () => setExportRangeMode('custom'));
+
+    el.modalSaveLrcBtn.addEventListener('click', () => {
+      if (state.lines.length === 0) {
+        showToast('ยังไม่มีเนื้อเพลงสำหรับส่งออก .lrc', true);
+        return;
+      }
+      triggerDownload('synced-lyrics.lrc', buildLrcString(), 'text/plain;charset=utf-8');
+      showToast('ส่งออกไฟล์ synced-lyrics.lrc แล้ว');
+    });
+    el.modalSaveProjectBtn.addEventListener('click', saveProjectJson);
+
+    // Keyboard shortcut: Tab key triggers Tap Stamp while playing (when not typing in an input/textarea)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          el.tapStampBtn.click();
+        }
+      }
+    });
+
+    el.startExportBtn.addEventListener('click', startVideoExport);
+    el.cancelExportBtn.addEventListener('click', () => {
+      if (state.exporting.active) {
+        state.exporting.cancelled = true;
+      }
+    });
+
+    // Main Render & Clock Loop
+    function mainLoop() {
+      const curTime = audioEngine.getCurrentTime();
+      el.liveTimecode.textContent = formatTimecode(curTime);
+      if (!el.seekSlider.matches(':active')) {
+        el.seekSlider.value = curTime;
+      }
+      el.audioDurationLabel.textContent = `${formatSimpleClock(curTime)} / ${formatSimpleClock(audioEngine.duration)}`;
+
+      renderMvFrame(curTime);
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Initialize Studio
+    setRatio('16:9');
+    setPlatformMode('auto');
+    updateOffsetUI();
+    renderLyricsList();
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
