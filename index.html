@@ -4,33 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Make a Lyric MV from Your Song — Local-First Studio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans Thai', 'Inter', 'system-ui', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          },
-          colors: {
-            studio: {
-              bg: '#090b10',
-              panel: '#111520',
-              card: '#161b29',
-              border: '#252d42',
-              accent: '#38bdf8',
-              accent2: '#a855f7'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="app.css" />
+  
   <style>
     /* Custom scrollbar for dark studio ergonomics */
     ::-webkit-scrollbar {
@@ -147,6 +123,15 @@
           <span id="audioSourceName" class="font-medium text-slate-200 truncate ml-2">ยังไม่ได้เลือกไฟล์เสียง</span>
         </div>
 
+        <!-- Import audio from a pasted link -->
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <input id="audioUrlInput" type="url" inputmode="url" placeholder="วางลิงก์เพลง (.mp3 / Suno / Dropbox / Google Drive)" class="flex-1 min-w-0 rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+            <button id="audioUrlBtn" type="button" class="shrink-0 py-1.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/60 text-sky-200 text-xs font-semibold transition">นำเข้าจากลิงก์</button>
+          </div>
+          <p id="audioUrlHint" class="text-[11px] leading-relaxed text-slate-400"></p>
+        </div>
+
         <!-- Transport & Scrubber -->
         <div class="space-y-2 pt-1">
           <div class="flex items-center gap-2">
@@ -234,6 +219,45 @@
                 <button type="button" data-pos="bc" title="ล่างกลาง" class="h-5 rounded border border-studio-border bg-studio-card hover:border-sky-400 transition"></button>
                 <button type="button" data-pos="br" title="ล่างขวา" class="h-5 rounded border border-studio-border bg-studio-card hover:border-sky-400 transition"></button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image slideshow (up to 5 photos) with transition effects -->
+        <div class="rounded-xl border border-studio-border bg-studio-card/50 p-2.5 text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-200 font-semibold">สไลด์โชว์รูปภาพ (สูงสุด 5 รูป)</span>
+            <span id="slideCountLabel" class="font-mono text-slate-400">0 / 5</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 flex items-center justify-center rounded-xl border border-dashed border-slate-600 hover:border-sky-400 bg-studio-card/70 py-2 px-3 cursor-pointer text-slate-300 transition">
+              <span>+ เพิ่มรูป (เลือกได้หลายรูปพร้อมกัน)</span>
+              <input id="slideFileInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+            <button id="clearSlidesBtn" type="button" class="py-2 px-3 rounded-xl bg-studio-card hover:bg-rose-500/20 border border-studio-border hover:border-rose-400/50 text-slate-300 hover:text-rose-200 transition">ล้าง</button>
+          </div>
+          <div id="slideThumbs" class="flex flex-wrap gap-2"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="slideTransitionSelect" class="block text-slate-300 mb-1">ลูกเล่นการเปลี่ยนรูป</label>
+              <select id="slideTransitionSelect" class="w-full rounded-xl bg-studio-card border border-studio-border px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-sky-400">
+                <option value="crossfade">เฟดข้ามรูป (Crossfade)</option>
+                <option value="slide">เลื่อนซ้าย (Push)</option>
+                <option value="slide-up">เลื่อนขึ้น (Push Up)</option>
+                <option value="zoom">ซูมเข้า (Zoom)</option>
+                <option value="wipe">กวาดเปิดรูป (Wipe)</option>
+                <option value="circle">วงกลมขยาย (Iris)</option>
+                <option value="blur">เบลอละลาย (Blur Dissolve)</option>
+                <option value="glitch">กลิตช์เป็นแถบ (Glitch)</option>
+                <option value="random">สุ่มทุกครั้ง (Random)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-300 mb-1">
+                <span>เวลาต่อรูป</span>
+                <span id="slideSecsValue" class="font-mono text-slate-400">6 วิ</span>
+              </div>
+              <input id="slideSecsSlider" type="range" min="2" max="20" step="1" value="6" class="w-full" />
             </div>
           </div>
         </div>
@@ -440,6 +464,10 @@
           <button id="applyRawLyricsBtn" type="button" class="text-sky-400 hover:text-sky-300 font-semibold">
             อัปเดตบรรทัดจากกล่องข้อความ →
           </button>
+        </div>
+        <div id="tagLyricsBar" class="hidden items-center justify-between gap-2 rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-1.5 mb-1.5 text-[11px] text-emerald-200">
+          <span id="tagLyricsText"></span>
+          <button id="undoTagLyricsBtn" type="button" class="shrink-0 underline hover:text-white">ย้อนกลับ</button>
         </div>
         <textarea id="rawLyricsTextarea" rows="4" placeholder="วางเนื้อเพลงแต่ละบรรทัด หรือรูปแบบ [00:12.50] เนื้อเพลง..." class="w-full rounded-xl bg-studio-card border border-studio-border p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
       </div>
@@ -2519,6 +2547,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       titlePos: 'tl',
       fontFamily: 'Noto Sans Thai',
       fx: 'none',
+      slides: [],
+      slideTransition: 'crossfade',
+      slideSecs: 6,
       visual: {
         type: 'none', // 'none' | 'image' | 'video'
         name: 'ธีม Aurora Nebula (Default)',
@@ -2569,6 +2600,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       titlePosGrid: document.getElementById('titlePosGrid'),
       fontFamilySelect: document.getElementById('fontFamilySelect'),
       fxSelect: document.getElementById('fxSelect'),
+      slideFileInput: document.getElementById('slideFileInput'),
+      clearSlidesBtn: document.getElementById('clearSlidesBtn'),
+      slideThumbs: document.getElementById('slideThumbs'),
+      slideCountLabel: document.getElementById('slideCountLabel'),
+      slideTransitionSelect: document.getElementById('slideTransitionSelect'),
+      slideSecsSlider: document.getElementById('slideSecsSlider'),
+      slideSecsValue: document.getElementById('slideSecsValue'),
       stageFrame: document.getElementById('stageFrame'),
       mvCanvas: document.getElementById('mvCanvas'),
       visualFileInput: document.getElementById('visualFileInput'),
@@ -2589,6 +2627,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       lyricsFileInput: document.getElementById('lyricsFileInput'),
       aiAutoSyncBtn: document.getElementById('aiAutoSyncBtn'),
       rawLyricsTextarea: document.getElementById('rawLyricsTextarea'),
+      tagLyricsBar: document.getElementById('tagLyricsBar'),
+      tagLyricsText: document.getElementById('tagLyricsText'),
+      undoTagLyricsBtn: document.getElementById('undoTagLyricsBtn'),
+      audioUrlInput: document.getElementById('audioUrlInput'),
+      audioUrlBtn: document.getElementById('audioUrlBtn'),
+      audioUrlHint: document.getElementById('audioUrlHint'),
       applyRawLyricsBtn: document.getElementById('applyRawLyricsBtn'),
       newLineTextInput: document.getElementById('newLineTextInput'),
       addLineBtn: document.getElementById('addLineBtn'),
@@ -3516,7 +3560,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       targetCtx.clearRect(0, 0, w, h);
 
       // 1. Background Layer (Uploaded Video/Image or Built-in Procedural Visualizer Themes)
-      if (state.visual.type === 'video' && state.visual.videoEl && state.visual.videoEl.readyState >= 2) {
+      if (state.slides.length > 0) {
+        drawSlideshow(targetCtx, w, h, timeSec, kenBurnsScale);
+      } else if (state.visual.type === 'video' && state.visual.videoEl && state.visual.videoEl.readyState >= 2) {
         const scaleCover = Math.max(w / state.visual.videoEl.videoWidth, h / state.visual.videoEl.videoHeight) * kenBurnsScale;
         const drawW = state.visual.videoEl.videoWidth * scaleCover;
         const drawH = state.visual.videoEl.videoHeight * scaleCover;
@@ -3851,6 +3897,616 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         targetCtx.restore();
       }
     }
+    // ---- Audio tag reader (ID3v2 mp3 / FLAC / Ogg / MP4-M4A): title, artist and embedded lyrics ----
+    function tagSyncsafe(b, o) { return ((b[o] & 0x7f) << 21) | ((b[o + 1] & 0x7f) << 14) | ((b[o + 2] & 0x7f) << 7) | (b[o + 3] & 0x7f); }
+    function tagBe32(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+    function tagLe32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+    function tagAscii(b, o, n) {
+      let s = '';
+      for (let i = 0; i < n && o + i < b.length; i++) s += String.fromCharCode(b[o + i]);
+      return s;
+    }
+    function tagUnsync(d) {
+      const out = [];
+      for (let i = 0; i < d.length; i++) {
+        out.push(d[i]);
+        if (d[i] === 0xff && d[i + 1] === 0) i++;
+      }
+      return Uint8Array.from(out);
+    }
+    function tagTermLen(enc) { return enc === 1 || enc === 2 ? 2 : 1; }
+    function tagFindTerm(b, from, enc) {
+      if (enc === 1 || enc === 2) {
+        for (let i = from; i + 1 < b.length; i += 2) if (b[i] === 0 && b[i + 1] === 0) return i;
+        return -1;
+      }
+      for (let i = from; i < b.length; i++) if (b[i] === 0) return i;
+      return -1;
+    }
+    function tagDecode(bytes, enc) {
+      if (!bytes.length) return '';
+      if (enc === 1) {
+        let le = true;
+        let start = 0;
+        if (bytes[0] === 0xff && bytes[1] === 0xfe) { le = true; start = 2; }
+        else if (bytes[0] === 0xfe && bytes[1] === 0xff) { le = false; start = 2; }
+        return new TextDecoder(le ? 'utf-16le' : 'utf-16be').decode(bytes.subarray(start));
+      }
+      if (enc === 2) return new TextDecoder('utf-16be').decode(bytes);
+      if (enc === 3) return new TextDecoder('utf-8').decode(bytes);
+      // Encoding 0 (ISO-8859-1): Thai tags are very often TIS-620/Windows-874 stored under this label
+      let high = 0;
+      for (let i = 0; i < bytes.length; i++) if (bytes[i] >= 0x80) high++;
+      const label = high / bytes.length >= 0.25 ? 'windows-874' : 'iso-8859-1';
+      try { return new TextDecoder(label).decode(bytes); } catch (e) { return new TextDecoder('utf-8').decode(bytes); }
+    }
+    function tagLrcTime(ms) {
+      const m = Math.floor(ms / 60000);
+      const s = (ms % 60000) / 1000;
+      return `[${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}]`;
+    }
+    function tagText(data) {
+      return tagDecode(data.subarray(1), data[0]).split('\0')[0].trim();
+    }
+    function tagParseUslt(d) {
+      if (d.length < 5) return '';
+      const enc = d[0];
+      const term = tagFindTerm(d, 4, enc);
+      if (term < 0) return '';
+      return tagDecode(d.subarray(term + tagTermLen(enc)), enc).replace(/\0+$/, '');
+    }
+    // Synced lyrics (SYLT, millisecond stamps) -> LRC text so the timing is imported too
+    function tagParseSylt(d) {
+      if (d.length < 8) return '';
+      const enc = d[0];
+      if (d[4] !== 2) return '';
+      const tl = tagTermLen(enc);
+      const term = tagFindTerm(d, 6, enc);
+      if (term < 0) return '';
+      let pos = term + tl;
+      const entries = [];
+      while (pos < d.length) {
+        const t = tagFindTerm(d, pos, enc);
+        if (t < 0) break;
+        const txt = tagDecode(d.subarray(pos, t), enc);
+        pos = t + tl;
+        if (pos + 4 > d.length) break;
+        entries.push({ ms: tagBe32(d, pos), text: txt });
+        pos += 4;
+      }
+      if (!entries.length) return '';
+      const anyBreak = entries.some((e) => /\n/.test(e.text));
+      const lines = [];
+      let cur = null;
+      const flush = () => {
+        if (cur && cur.text.trim()) lines.push(cur);
+        cur = null;
+      };
+      for (const e of entries) {
+        if (!anyBreak) {
+          if (e.text.trim()) lines.push({ ms: e.ms, text: e.text.trim() });
+          continue;
+        }
+        const startsBreak = /^\r?\n/.test(e.text);
+        const endsBreak = /\r?\n$/.test(e.text);
+        const s = e.text.replace(/\r?\n/g, '');
+        if (startsBreak) flush();
+        if (!cur) cur = { ms: e.ms, text: '' };
+        cur.text += s;
+        if (endsBreak) flush();
+      }
+      flush();
+      return lines.map((l) => `${tagLrcTime(l.ms)}${l.text.trim()}`).join('\n');
+    }
+    function tagParseId3(b, out) {
+      const ver = b[3];
+      if (ver < 2 || ver > 4) return;
+      const flags = b[5];
+      const end = Math.min(b.length, 10 + tagSyncsafe(b, 6));
+      let body = b.subarray(10, end);
+      if (ver < 4 && (flags & 0x80)) body = tagUnsync(body);
+      let pos = 0;
+      if (ver >= 3 && (flags & 0x40) && body.length > 4) pos += ver === 4 ? tagSyncsafe(body, 0) : tagBe32(body, 0) + 4;
+      const idLen = ver === 2 ? 3 : 4;
+      const hdr = ver === 2 ? 6 : 10;
+      while (pos + hdr <= body.length) {
+        const id = tagAscii(body, pos, idLen);
+        if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
+        const size = ver === 2
+          ? (body[pos + 3] << 16) | (body[pos + 4] << 8) | body[pos + 5]
+          : ver === 4 ? tagSyncsafe(body, pos + 4) : tagBe32(body, pos + 4);
+        const fl = ver === 2 ? 0 : body[pos + 9];
+        const start = pos + hdr;
+        if (size <= 0 || start + size > body.length) break;
+        let data = body.subarray(start, start + size);
+        pos = start + size;
+        if (ver === 3 && (fl & 0xc0)) continue; // compressed / encrypted
+        if (ver === 4) {
+          if (fl & 0x0c) continue; // compressed / encrypted
+          if (fl & 0x01) data = data.subarray(4);
+          if (fl & 0x02) data = tagUnsync(data);
+        }
+        if (!data.length) continue;
+        if (id === 'TIT2' || id === 'TT2') { if (!out.title) out.title = tagText(data); }
+        else if (id === 'TPE1' || id === 'TP1') { if (!out.artist) out.artist = tagText(data); }
+        else if (id === 'USLT' || id === 'ULT') {
+          const t = tagParseUslt(data);
+          if (t.length > out.uslt.length) out.uslt = t;
+        } else if (id === 'SYLT' || id === 'SLT') {
+          const t = tagParseSylt(data);
+          if (t.length > out.sylt.length) out.sylt = t;
+        }
+      }
+    }
+    function tagParseVorbis(b, o, out) {
+      if (o + 8 > b.length) return;
+      const vl = tagLe32(b, o);
+      let p = o + 4 + vl;
+      if (p + 4 > b.length) return;
+      const n = tagLe32(b, p);
+      p += 4;
+      const dec = new TextDecoder('utf-8');
+      for (let i = 0; i < n && p + 4 <= b.length; i++) {
+        const l = tagLe32(b, p);
+        p += 4;
+        if (p + l > b.length) break;
+        const s = dec.decode(b.subarray(p, p + l));
+        p += l;
+        const eq = s.indexOf('=');
+        if (eq < 1) continue;
+        const k = s.slice(0, eq).toUpperCase();
+        const v = s.slice(eq + 1);
+        if (k === 'TITLE' && !out.title) out.title = v;
+        else if (k === 'ARTIST' && !out.artist) out.artist = v;
+        else if ((k.startsWith('LYRICS') || k === 'UNSYNCEDLYRICS' || k === 'SYNCEDLYRICS') && v.length > out.uslt.length) out.uslt = v;
+      }
+    }
+    async function tagReadFlac(file, out) {
+      let off = 4;
+      for (let guard = 0; guard < 64 && off + 4 <= file.size; guard++) {
+        const h = new Uint8Array(await file.slice(off, off + 4).arrayBuffer());
+        const last = h[0] & 0x80;
+        const type = h[0] & 0x7f;
+        const len = (h[1] << 16) | (h[2] << 8) | h[3];
+        if (type === 4) {
+          const body = new Uint8Array(await file.slice(off + 4, off + 4 + len).arrayBuffer());
+          tagParseVorbis(body, 0, out);
+        }
+        off += 4 + len;
+        if (last) break;
+      }
+    }
+    async function tagReadOgg(file, out) {
+      const buf = new Uint8Array(await file.slice(0, Math.min(file.size, 1024 * 1024)).arrayBuffer());
+      const chunks = [];
+      let p = 0;
+      while (p + 27 <= buf.length && tagAscii(buf, p, 4) === 'OggS') {
+        const nseg = buf[p + 26];
+        let size = 0;
+        for (let i = 0; i < nseg; i++) size += buf[p + 27 + i];
+        const start = p + 27 + nseg;
+        chunks.push(buf.subarray(start, Math.min(buf.length, start + size)));
+        p = start + size;
+      }
+      const all = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+      let q = 0;
+      chunks.forEach((c) => { all.set(c, q); q += c.length; });
+      let at = -1;
+      for (let k = 0; k + 8 < all.length; k++) if (tagAscii(all, k, 8) === 'OpusTags') { at = k + 8; break; }
+      if (at < 0) for (let k = 0; k + 7 < all.length; k++) if (all[k] === 3 && tagAscii(all, k + 1, 6) === 'vorbis') { at = k + 7; break; }
+      if (at >= 0) tagParseVorbis(all, at, out);
+    }
+    function tagWalkMp4(b, out) {
+      let p = 0;
+      while (p + 8 <= b.length) {
+        const size = tagBe32(b, p);
+        const type = tagAscii(b, p + 4, 4);
+        if (size < 8 || p + size > b.length) break;
+        const body = b.subarray(p + 8, p + size);
+        if (type === 'udta' || type === 'ilst') tagWalkMp4(body, out);
+        else if (type === 'meta') tagWalkMp4(body.subarray(4), out);
+        else if (type === '\u00a9nam' || type === '\u00a9ART' || type === '\u00a9lyr') {
+          let q = 0;
+          while (q + 16 <= body.length) {
+            const ds = tagBe32(body, q);
+            if (tagAscii(body, q + 4, 4) === 'data' && ds >= 16 && q + ds <= body.length) {
+              const txt = new TextDecoder('utf-8').decode(body.subarray(q + 16, q + ds));
+              if (type === '\u00a9nam' && !out.title) out.title = txt;
+              else if (type === '\u00a9ART' && !out.artist) out.artist = txt;
+              else if (type === '\u00a9lyr' && txt.length > out.uslt.length) out.uslt = txt;
+            }
+            q += Math.max(ds, 8);
+          }
+        }
+        p += size;
+      }
+    }
+    async function tagReadMp4(file, out) {
+      let off = 0;
+      for (let guard = 0; guard < 200 && off + 8 <= file.size; guard++) {
+        const h = new Uint8Array(await file.slice(off, off + 16).arrayBuffer());
+        let size = tagBe32(h, 0);
+        const type = tagAscii(h, 4, 4);
+        let hdr = 8;
+        if (size === 1) { size = tagBe32(h, 12); hdr = 16; }
+        else if (size === 0) size = file.size - off;
+        if (size < hdr) break;
+        if (type === 'moov') {
+          if (size < 64 * 1024 * 1024) {
+            const body = new Uint8Array(await file.slice(off + hdr, off + size).arrayBuffer());
+            tagWalkMp4(body, out);
+          }
+          break;
+        }
+        off += size;
+      }
+    }
+
+    async function readAudioTags(file) {
+      const out = { title: '', artist: '', uslt: '', sylt: '' };
+      try {
+        const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+        const magic4 = tagAscii(head, 0, 4);
+        if (tagAscii(head, 0, 3) === 'ID3') {
+          const size = tagSyncsafe(head, 6);
+          const buf = new Uint8Array(await file.slice(0, Math.min(file.size, size + 10)).arrayBuffer());
+          tagParseId3(buf, out);
+        } else if (magic4 === 'fLaC') await tagReadFlac(file, out);
+        else if (magic4 === 'OggS') await tagReadOgg(file, out);
+        else if (tagAscii(head, 4, 4) === 'ftyp') await tagReadMp4(file, out);
+      } catch (err) {
+        console.warn('Tag read failed:', err);
+      }
+      const lyrics = (out.sylt || out.uslt || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
+      return { title: (out.title || '').trim(), artist: (out.artist || '').trim(), lyrics };
+    }
+
+    let tagLyricsBackup = null;
+    async function importTagsFromFile(file) {
+      const tags = await readAudioTags(file);
+      if (tags.title && !state.songTitle.trim()) {
+        state.songTitle = tags.title;
+        el.songTitleInput.value = tags.title;
+      }
+      if (tags.artist && !state.songArtist.trim()) {
+        state.songArtist = tags.artist;
+        el.songArtistInput.value = tags.artist;
+      }
+      if (tags.lyrics) {
+        const parsed = parseLyricsInput(tags.lyrics);
+        if (parsed.length > 0) {
+          tagLyricsBackup = { text: el.rawLyricsTextarea.value, lines: state.lines };
+          el.rawLyricsTextarea.value = tags.lyrics;
+          state.lines = parsed;
+          state.selectedLineIndex = 0;
+          renderLyricsList();
+          const timed = parsed.some((l) => l.time !== null);
+          el.tagLyricsText.textContent = `นำเนื้อเพลงจากแท็กไฟล์มาใส่แล้ว (${parsed.length} บรรทัด${timed ? ' พร้อมเวลา' : ' ยังไม่มีเวลา กด AI Auto-Draft Sync ได้'})`;
+          el.tagLyricsBar.classList.remove('hidden');
+          el.tagLyricsBar.classList.add('flex');
+          showToast(`พบเนื้อเพลงในไฟล์ นำมาใส่ให้แล้ว (${parsed.length} บรรทัด)`);
+          return;
+        }
+      }
+      el.tagLyricsBar.classList.add('hidden');
+      el.tagLyricsBar.classList.remove('flex');
+    }
+    el.undoTagLyricsBtn.addEventListener('click', () => {
+      if (!tagLyricsBackup) return;
+      el.rawLyricsTextarea.value = tagLyricsBackup.text;
+      state.lines = tagLyricsBackup.lines;
+      state.selectedLineIndex = 0;
+      renderLyricsList();
+      tagLyricsBackup = null;
+      el.tagLyricsBar.classList.add('hidden');
+      el.tagLyricsBar.classList.remove('flex');
+    });
+
+    // ---- Import audio (+ its tags) from a pasted link ----
+    function normalizeAudioUrl(raw) {
+      let u = String(raw || '').trim();
+      if (!u) return null;
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      let url;
+      try { url = new URL(u); } catch (e) { return null; }
+      const host = url.hostname.replace(/^www\./, '');
+      // Suno song page -> direct CDN mp3
+      if (/^(?:app\.)?suno\.(?:com|ai)$/.test(host)) {
+        const m = /\/song\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i.exec(url.pathname);
+        if (m) return `https://cdn1.suno.ai/${m[1]}.mp3`;
+      }
+      // Dropbox share link -> direct download
+      if (/(^|\.)dropbox\.com$/.test(host)) {
+        url.searchParams.delete('raw');
+        url.searchParams.set('dl', '1');
+        return url.href;
+      }
+      // Google Drive share link -> direct download
+      if (host === 'drive.google.com') {
+        const m = /\/file\/d\/([\w-]+)/.exec(url.pathname) || /[?&]id=([\w-]+)/.exec(url.search);
+        if (m) return `https://drive.google.com/uc?export=download&id=${m[1]}`;
+      }
+      return url.href;
+    }
+
+    function audioExtFromType(type) {
+      const t = String(type || '').toLowerCase();
+      if (t.includes('mpeg') || t.includes('mp3')) return 'mp3';
+      if (t.includes('mp4') || t.includes('m4a') || t.includes('aac')) return 'm4a';
+      if (t.includes('wav')) return 'wav';
+      if (t.includes('flac')) return 'flac';
+      if (t.includes('ogg') || t.includes('opus')) return 'ogg';
+      return '';
+    }
+
+    const AUDIO_META_RE = /<meta[^>]+(?:property|name)=["'](?:og:audio(?::url|:secure_url)?|twitter:player:stream)["'][^>]*content=["']([^"']+)["']/i;
+
+    async function fetchAudioFromUrl(rawUrl) {
+      const href = normalizeAudioUrl(rawUrl);
+      if (!href) throw new Error('ลิงก์ไม่ถูกต้อง');
+      let finalHref = href;
+      let result;
+      if (window.desktop && window.desktop.fetchUrl) {
+        result = await window.desktop.fetchUrl(href);
+        if (result.error) throw new Error(result.error);
+        // A web page (e.g. a Suno share page): look for the audio stream in its meta tags
+        if (/text\/html/i.test(result.type || '')) {
+          const html = new TextDecoder('utf-8').decode(result.data);
+          const mm = AUDIO_META_RE.exec(html);
+          if (!mm) throw new Error('ลิงก์นี้เป็นหน้าเว็บ ไม่พบไฟล์เสียงในหน้า');
+          finalHref = new URL(mm[1].replace(/&amp;/g, '&'), href).href;
+          result = await window.desktop.fetchUrl(finalHref);
+          if (result.error) throw new Error(result.error);
+        }
+      } else {
+        const res = await fetch(href, { mode: 'cors' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const type = res.headers.get('content-type') || '';
+        if (/text\/html/i.test(type)) throw new Error('ลิงก์นี้เป็นหน้าเว็บ ไม่ใช่ไฟล์เสียงโดยตรง');
+        result = { type, data: await res.arrayBuffer(), name: '' };
+      }
+      const type = String(result.type || '');
+      if (/^(text|application\/json)/i.test(type) || !result.data || result.data.byteLength < 1024) {
+        throw new Error('ไม่ใช่ไฟล์เสียง หรือไฟล์เล็กเกินไป');
+      }
+      let name = result.name || '';
+      if (!name) {
+        try { name = decodeURIComponent(new URL(finalHref).pathname.split('/').pop() || ''); } catch (e) { name = ''; }
+      }
+      name = (name || 'audio').replace(/[\\/:*?"<>|]+/g, '_');
+      if (!/\.(mp3|m4a|mp4|aac|wav|flac|ogg|opus|oga)$/i.test(name)) name += '.' + (audioExtFromType(type) || 'mp3');
+      const mime = type && /^audio\//i.test(type) ? type : 'audio/' + (audioExtFromType(type) || 'mpeg');
+      return new File([result.data], name, { type: mime });
+    }
+
+    el.audioUrlBtn.addEventListener('click', async () => {
+      const raw = el.audioUrlInput.value.trim();
+      if (!raw) {
+        showToast('วางลิงก์เพลงก่อน', true);
+        return;
+      }
+      const label = el.audioUrlBtn.textContent;
+      el.audioUrlBtn.disabled = true;
+      el.audioUrlBtn.textContent = 'กำลังโหลดมาใส่แล้ว…';
+      el.audioUrlHint.textContent = '';
+      try {
+        const file = await fetchAudioFromUrl(raw);
+        const tagJob = importTagsFromFile(file);
+        await audioEngine.loadUploadedFile(file);
+        await tagJob;
+        showToast(`นำเข้าจากลิงก์สำเร็จ: ${file.name}`);
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        el.audioUrlHint.textContent = `โหลดจากลิงก์ไม่สำเร็จ: ${msg}` + (window.desktop ? '' : ' — หน้าเว็บนี้ถูกจำกัดการเชื่อมต่อไปยังเว็บอื่น ใช้แอปบน Windows หรืออัปโหลดไฟล์แทน');
+        showToast('โหลดจากลิงก์ไม่สำเร็จ', true);
+      } finally {
+        el.audioUrlBtn.disabled = false;
+        el.audioUrlBtn.textContent = label;
+      }
+    });
+    el.audioUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') el.audioUrlBtn.click();
+    });
+    if (!window.desktop) {
+      el.audioUrlHint.textContent = 'หมายเหตุ: ในหน้าเว็บ ต้องเป็นลิงก์ไฟล์เสียงตรงที่เซิร์ฟเวอร์อนุญาต (CORS) แอปบน Windows โหลดได้จากเกือบทุกลิงก์';
+    }
+
+    // ---- Image slideshow (max 5 photos) with deterministic transitions (export-safe) ----
+    const MAX_SLIDES = 5;
+
+    function drawCoverImg(ctx, img, w, h, scale, ox = 0, oy = 0, alpha = 1) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+      const s = Math.max(w / iw, h / ih) * scale;
+      const dw = iw * s;
+      const dh = ih * s;
+      ctx.save();
+      ctx.globalAlpha = ctx.globalAlpha * alpha;
+      ctx.drawImage(img, (w - dw) / 2 + ox, (h - dh) / 2 + oy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawSlideshow(ctx, w, h, t, kb) {
+      const n = state.slides.length;
+      const secs = Math.max(1, state.slideSecs || 6);
+      const slot = Math.max(0, Math.floor(t / secs));
+      const idx = slot % n;
+      const local = t - slot * secs;
+      const transDur = Math.min(1.2, secs * 0.4);
+      const a = state.slides[idx].img;
+      if (n < 2 || local < secs - transDur) {
+        drawCoverImg(ctx, a, w, h, kb);
+        return;
+      }
+      const b = state.slides[(idx + 1) % n].img;
+      const raw = Math.max(0, Math.min(1, (local - (secs - transDur)) / transDur));
+      const p = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+      const kinds = ['crossfade', 'slide', 'slide-up', 'zoom', 'wipe', 'circle', 'blur', 'glitch'];
+      let kind = state.slideTransition;
+      if (kind === 'random') kind = kinds[Math.floor(fxRnd(slot, 9) * kinds.length) % kinds.length];
+      if (kind === 'blur' && !('filter' in ctx)) kind = 'crossfade';
+
+      if (kind === 'slide') {
+        drawCoverImg(ctx, a, w, h, kb, -p * w, 0);
+        drawCoverImg(ctx, b, w, h, kb, (1 - p) * w, 0);
+      } else if (kind === 'slide-up') {
+        drawCoverImg(ctx, a, w, h, kb, 0, -p * h);
+        drawCoverImg(ctx, b, w, h, kb, 0, (1 - p) * h);
+      } else if (kind === 'zoom') {
+        drawCoverImg(ctx, a, w, h, kb * (1 + 0.35 * p));
+        drawCoverImg(ctx, b, w, h, kb * (0.9 + 0.1 * p), 0, 0, p);
+      } else if (kind === 'wipe') {
+        drawCoverImg(ctx, a, w, h, kb);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, w * p, h);
+        ctx.clip();
+        drawCoverImg(ctx, b, w, h, kb);
+        ctx.restore();
+        ctx.save();
+        ctx.fillStyle = fxRgba(state.accentColor, 0.9 * (1 - p));
+        ctx.fillRect(w * p - 2, 0, 4, h);
+        ctx.restore();
+      } else if (kind === 'circle') {
+        drawCoverImg(ctx, a, w, h, kb);
+        const rad = p * Math.hypot(w, h) * 0.52;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, rad, 0, Math.PI * 2);
+        ctx.clip();
+        drawCoverImg(ctx, b, w, h, kb);
+        ctx.restore();
+        ctx.save();
+        ctx.lineWidth = Math.max(2, Math.min(w, h) * 0.006);
+        ctx.strokeStyle = fxRgba(state.accentColor, 0.8 * (1 - p));
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (kind === 'blur') {
+        ctx.save();
+        ctx.filter = `blur(${(p * 18).toFixed(1)}px)`;
+        drawCoverImg(ctx, a, w, h, kb);
+        ctx.restore();
+        ctx.save();
+        ctx.filter = `blur(${((1 - p) * 18).toFixed(1)}px)`;
+        drawCoverImg(ctx, b, w, h, kb, 0, 0, p);
+        ctx.restore();
+      } else if (kind === 'glitch') {
+        drawCoverImg(ctx, a, w, h, kb);
+        const rows = 14;
+        const rh = h / rows;
+        const step = Math.floor(raw * 18);
+        for (let k = 0; k < rows; k++) {
+          if (fxRnd(k + slot * 31, step) < p * 1.15) {
+            const off = (fxRnd(k, step + 5) - 0.5) * w * 0.12 * (1 - p);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, k * rh, w, rh + 1);
+            ctx.clip();
+            drawCoverImg(ctx, b, w, h, kb, off, 0);
+            ctx.restore();
+          }
+        }
+      } else {
+        drawCoverImg(ctx, a, w, h, kb);
+        drawCoverImg(ctx, b, w, h, kb, 0, 0, p);
+      }
+    }
+
+    function renderSlideThumbs() {
+      el.slideThumbs.innerHTML = '';
+      el.slideCountLabel.textContent = `${state.slides.length} / ${MAX_SLIDES}`;
+      state.slides.forEach((s, i) => {
+        const box = document.createElement('div');
+        box.className = 'relative';
+        const im = document.createElement('img');
+        im.src = s.url;
+        im.title = s.name;
+        im.className = 'w-14 h-14 object-cover rounded-lg border border-studio-border';
+        const num = document.createElement('span');
+        num.textContent = String(i + 1);
+        num.className = 'absolute bottom-6 left-1 text-[10px] font-bold text-white bg-black/60 rounded px-1';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '×';
+        del.className = 'absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] leading-4 text-center';
+        del.addEventListener('click', () => removeSlide(i));
+        const mv = document.createElement('div');
+        mv.className = 'flex justify-between mt-0.5';
+        [['‹', -1], ['›', 1]].forEach(([label, dir]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.className = 'text-[11px] leading-none px-1.5 py-0.5 rounded bg-studio-card border border-studio-border text-slate-300 hover:text-white';
+          b.addEventListener('click', () => moveSlide(i, dir));
+          mv.appendChild(b);
+        });
+        box.append(im, num, del, mv);
+        el.slideThumbs.appendChild(box);
+      });
+      el.visualSourceName.textContent = state.slides.length > 0 ? `สไลด์โชว์ ${state.slides.length} รูป` : state.visual.name;
+    }
+
+    function removeSlide(i) {
+      const s = state.slides[i];
+      if (!s) return;
+      URL.revokeObjectURL(s.url);
+      state.slides.splice(i, 1);
+      renderSlideThumbs();
+    }
+
+    function moveSlide(i, dir) {
+      const j = i + dir;
+      if (j < 0 || j >= state.slides.length) return;
+      [state.slides[i], state.slides[j]] = [state.slides[j], state.slides[i]];
+      renderSlideThumbs();
+    }
+
+    async function addSlideFiles(fileList) {
+      const imgs = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      if (!imgs.length) return;
+      const room = MAX_SLIDES - state.slides.length;
+      if (room <= 0) {
+        showToast('เพิ่มได้สูงสุด 5 รูป ลบรูปเก่าก่อนถ้าอยากเพิ่มใหม่', true);
+        return;
+      }
+      if (imgs.length > room) showToast(`เพิ่มได้อีกแค่ ${room} รูป ตัดรูปที่เกินออก`, true);
+      for (const f of imgs.slice(0, room)) {
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.src = url;
+        await new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+        if (!img.naturalWidth) {
+          URL.revokeObjectURL(url);
+          continue;
+        }
+        state.slides.push({ name: f.name, url, img });
+      }
+      renderSlideThumbs();
+    }
+
+    el.slideFileInput.addEventListener('change', async (e) => {
+      await addSlideFiles(e.target.files);
+      e.target.value = '';
+    });
+    el.clearSlidesBtn.addEventListener('click', () => {
+      state.slides.forEach((s) => URL.revokeObjectURL(s.url));
+      state.slides = [];
+      renderSlideThumbs();
+    });
+    el.slideTransitionSelect.addEventListener('change', (e) => {
+      state.slideTransition = e.target.value;
+    });
+    el.slideSecsSlider.addEventListener('input', (e) => {
+      state.slideSecs = Number(e.target.value);
+      el.slideSecsValue.textContent = `${e.target.value} วิ`;
+    });
+
     // ---- Fonts (Thai + Latin), per-letter helpers and background effects ----
     function fontStack() {
       return `"${state.fontFamily || 'Noto Sans Thai'}", "Noto Sans Thai", "Inter", sans-serif`;
@@ -3861,7 +4517,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     async function ensureFontLoaded(family) {
       try {
         if (!family) return;
-        if (!loadedFontFamilies.has(family)) {
+        if (!window.desktop && !loadedFontFamilies.has(family)) {
           loadedFontFamilies.add(family);
           const spec = SINGLE_WEIGHT_FONTS.has(family) ? '' : ':wght@400;700';
           const link = document.createElement('link');
@@ -4536,6 +5192,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         titlePos: state.titlePos,
         fontFamily: state.fontFamily,
         fx: state.fx,
+        slideTransition: state.slideTransition,
+        slideSecs: state.slideSecs,
         animStyle: state.animStyle,
         fontScale: state.fontScale,
         audioSourceName: state.audio.sourceName,
@@ -4569,6 +5227,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         state.titlePos = typeof data.titlePos === 'string' && /^[tmb][lcr]$/.test(data.titlePos) ? data.titlePos : 'tl';
         state.fontFamily = Array.from(el.fontFamilySelect.options).some((o) => o.value === data.fontFamily) ? data.fontFamily : 'Noto Sans Thai';
         state.fx = Array.from(el.fxSelect.options).some((o) => o.value === data.fx) ? data.fx : 'none';
+        state.slideTransition = Array.from(el.slideTransitionSelect.options).some((o) => o.value === data.slideTransition) ? data.slideTransition : 'crossfade';
+        state.slideSecs = typeof data.slideSecs === 'number' ? Math.max(2, Math.min(20, data.slideSecs)) : 6;
         state.animStyle = data.animStyle || 'karaoke-glow';
         state.fontScale = typeof data.fontScale === 'number' ? data.fontScale : 1.0;
         state.lines = Array.isArray(data.lines)
@@ -4595,6 +5255,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         syncTitleControls();
         el.fontFamilySelect.value = state.fontFamily;
         el.fxSelect.value = state.fx;
+        el.slideTransitionSelect.value = state.slideTransition;
+        el.slideSecsSlider.value = state.slideSecs;
+        el.slideSecsValue.textContent = `${state.slideSecs} วิ`;
         ensureFontLoaded(state.fontFamily);
         el.fontSizeValue.textContent = `${el.fontSizeSlider.value}%`;
         el.rawLyricsTextarea.value = state.lines.map((l) => l.text).join('\n');
@@ -4633,7 +5296,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
     el.audioFileInput.addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
-      if (f) await audioEngine.loadUploadedFile(f);
+      if (f) {
+        const tagJob = importTagsFromFile(f); // read title / artist / embedded lyrics while the audio decodes
+        await audioEngine.loadUploadedFile(f);
+        await tagJob;
+      }
     });
 
     el.genDemoAudioBtn.addEventListener('click', () => {
